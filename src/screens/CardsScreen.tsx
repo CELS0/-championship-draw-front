@@ -6,6 +6,7 @@ import { designOf, DESIGNS } from "../lib/designs";
 import { sound } from "../audio/sound";
 import { Logo } from "../ui/Logo";
 import { SoundControl } from "../ui/SoundControl";
+import { DownloadCard } from "../ui/DownloadCard";
 import { PlayerCard } from "../ui/PlayerCard";
 import "./CardsScreen.scss";
 
@@ -69,6 +70,7 @@ export function CardsScreen({ players, pots, teamOf }: { players: IPlay[]; pots:
         {sel && (
           <aside className="cd-detail glass">
             <PlayerCard key={sel.id} player={sel} team={teamFor(sel)} size="lg" shine className="cd-flip" />
+            <DownloadCard key={`png-${sel.id}`} player={sel} team={teamFor(sel)} />
             <dl className="cd-facts">
               <div><dt>Design</dt><dd>{designOf(sel).name}</dd></div>
               <div><dt>Raridade</dt><dd>{tierForPot(sel.bowl).label}</dd></div>

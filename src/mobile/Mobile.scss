@@ -150,6 +150,9 @@
     .pcard { font-size: 8px; font-size: min(calc((100vh - 330px) / 56), calc((100vw - 52px) / 40)); font-size: min(calc((100dvh - 330px) / 56), calc((100vw - 52px) / 40)); } }
 }
 
+.m-card-btn { border: 0; padding: 0; background: none; display: block; border-radius: 16px; &:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; } }
+.m-card-sheet { align-items: center; > .pcard { font-size: min(12px, calc((100vh - 220px) / 27)); } .m-ghost { width: 100%; } }
+
 // ---- Times
 .m-teams {
   .m-team-box { flex: 1; min-height: 0; padding: 12px; border-radius: 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--team); display: flex; flex-direction: column; gap: 10px; }

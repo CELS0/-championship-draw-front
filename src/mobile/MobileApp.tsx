@@ -8,6 +8,7 @@ import { overallOf } from "../lib/attributes";
 import { IPlay } from "../services/api";
 import { sound } from "../audio/sound";
 import { useSound } from "../audio/useSound";
+import { DownloadCard } from "../ui/DownloadCard";
 import { PlayerCard } from "../ui/PlayerCard";
 import { TeamBadge } from "../ui/TeamBadge";
 import { Reel } from "../screens/Reel";
@@ -318,6 +319,8 @@ function MDraw({ draw }: { draw: Draw }) {
 
 function MCards({ draw }: { draw: Draw }) {
   const [pot, setPot] = useState(draw.pots[0] ?? 1);
+  const [open, setOpen] = useState<IPlay | null>(null);
+  const teamFor = (p: IPlay) => { const t = draw.teamOf(p); return t === undefined ? undefined : TEAMS[t]; };
   const tier = tierForPot(pot);
   const list = draw.inPot(pot);
   return (
@@ -329,14 +332,25 @@ function MCards({ draw }: { draw: Draw }) {
       <PotChips pots={draw.pots} value={pot} onPick={setPot} />
       <div className="m-cards-head">
         <h2>POTE {pot} · {tier.label}</h2>
-        <span>{list.length} cartas</span>
+        <span>Toque na carta para baixar</span>
       </div>
       <div className="m-cards-grid">
-        {list.map((p) => {
-          const t = draw.teamOf(p);
-          return <PlayerCard key={p.id} player={p} size="reel" team={t !== undefined ? TEAMS[t] : undefined} />;
-        })}
+        {list.map((p) => (
+          <button key={p.id} className="m-card-btn" onClick={() => setOpen(p)} aria-label={`Abrir a carta de ${displayName(p.name)}`}>
+            <PlayerCard player={p} size="reel" team={teamFor(p)} />
+          </button>
+        ))}
       </div>
+      {open && (
+        <div className="m-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setOpen(null)}>
+          <div className="m-sheet m-card-sheet" role="dialog" aria-modal="true" aria-label={`Carta de ${displayName(open.name)}`}>
+            <div className="m-sheet-grip" aria-hidden="true" />
+            <PlayerCard player={open} size="reel" team={teamFor(open)} />
+            <DownloadCard player={open} team={teamFor(open)} />
+            <button className="m-ghost" onClick={() => setOpen(null)}>Fechar</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
