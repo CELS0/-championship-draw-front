@@ -16,7 +16,7 @@ import "./AdminScreen.scss";
 
 // Atenção: senha no front-end não é segurança de verdade (qualquer um pode ler o código
 // publicado). Serve só para esconder a área admin de quem assiste ao sorteio.
-const ADMIN_PASSWORD = "120768";
+const ADMIN_PASSWORD = "202627";
 export const SESSION_KEY = "franca-admin";
 
 export function AdminScreen({ onRosterChange }: { onRosterChange: () => void }) {

@@ -1,17 +1,18 @@
 import { useState } from "react";
+import type { Team } from "../config/tournament";
 import type { IPlay } from "../services/api";
 import { downloadCard } from "../lib/cardImage";
 import "./DownloadCard.scss";
 
-/** Botão que baixa a carta em PNG, do jeito que está na prévia (mesmo antes de salvar). */
-export function DownloadCard({ player, disabled }: { player: IPlay; disabled?: boolean }) {
+/** Botão que baixa a carta em PNG, do jeito que está na tela (no admin, mesmo antes de salvar). Com `team`, sai com o escudo do time. */
+export function DownloadCard({ player, team, disabled }: { player: IPlay; team?: Team; disabled?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function run() {
     setBusy(true);
     setError("");
     try {
-      await downloadCard(player);
+      await downloadCard(player, team);
     } catch (e) {
       setError((e as Error).message);
     } finally {

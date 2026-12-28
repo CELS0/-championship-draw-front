@@ -1,3 +1,4 @@
+import type { Team } from "../config/tournament";
 import type { IPlay } from "../services/api";
 import { cardName, displayName, initials, PLACEHOLDER_PHOTO } from "./cards";
 import { designOf } from "./designs";
@@ -21,15 +22,15 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Baixa a foto pelo fetch: desenhar direto o link de outro site bloquearia a exportação do canvas. */
-async function loadPhoto(url: string): Promise<HTMLImageElement> {
+/** Baixa a imagem pelo fetch: desenhar direto o link de outro site bloquearia a exportação do canvas. */
+async function loadRemote(url: string, blocked: string): Promise<HTMLImageElement> {
   let blob: Blob;
   try {
     const res = await fetch(url, { cache: "reload" });
     if (!res.ok) throw new Error();
     blob = await res.blob();
   } catch {
-    throw new Error("O site dessa foto não permite baixar. Use “Enviar imagem” e tente de novo.");
+    throw new Error(blocked);
   }
   const src = URL.createObjectURL(blob);
   try {
@@ -64,7 +65,7 @@ function badge(ctx: CanvasRenderingContext2D, centerX: number, top: number, heig
   ctx.restore();
 }
 
-export async function renderCard(player: IPlay): Promise<Blob> {
+export async function renderCard(player: IPlay, team?: Team): Promise<Blob> {
   const design = designOf(player);
   const name = cardName(player.name);
   const pos = positionOf(player);
@@ -72,9 +73,10 @@ export async function renderCard(player: IPlay): Promise<Blob> {
   const labels = statLabels(pos);
   const hasPhoto = !!player.photo && player.photo !== PLACEHOLDER_PHOTO;
   const fonts = [`700 40px ${CONDENSED}`, `600 40px ${CONDENSED}`, `500 40px ${CONDENSED}`, `800 40px ${NAME_FONT}`, '800 40px "Barlow Condensed"'];
-  const [art, photo] = await Promise.all([
+  const [art, photo, crest] = await Promise.all([
     loadImage(design.img),
-    hasPhoto ? loadPhoto(player.photo) : null,
+    hasPhoto ? loadRemote(player.photo, "O site dessa foto não permite baixar. No admin, use “Enviar imagem” e tente de novo.") : null,
+    team?.logo ? loadRemote(team.logo, `Não deu para abrir a logo do ${team.name}. No admin, envie a logo do computador.`) : null,
     Promise.all(fonts.map((f) => document.fonts.load(f, `${name} 0123456789`))),
   ]);
 
@@ -117,7 +119,18 @@ export async function renderCard(player: IPlay): Promise<Blob> {
 
   text(ctx, String(overallOf(player)), 26 * U, 32.5 * U + 1.5 * EM, 700, 3 * EM, CONDENSED);
   text(ctx, pos, 26 * U, 56 * U + 0.75 * EM, 500, 1.5 * EM, CONDENSED);
-  badge(ctx, 26 * U, 71 * U, 2.9 * EM);
+  if (crest) {
+    // object-fit: contain em 2.6em × 2.9em
+    const [bw, bh] = [2.6 * EM, 2.9 * EM];
+    const k = Math.min(bw / (crest.naturalWidth || bw), bh / (crest.naturalHeight || bh));
+    const [cw, ch] = [(crest.naturalWidth || bw) * k, (crest.naturalHeight || bh) * k];
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 0.25 * EM;
+    ctx.shadowOffsetY = 0.15 * EM;
+    ctx.drawImage(crest, 26 * U - cw / 2, 71 * U + (bh - ch) / 2, cw, ch);
+    ctx.restore();
+  } else badge(ctx, 26 * U, 71 * U, 2.9 * EM);
   text(ctx, name, W / 2, 161 * U, 800, (name.length > 14 ? 1.2 : name.length > 10 ? 1.45 : 1.6) * EM, NAME_FONT, 131 * U);
   STAT_KEYS.forEach((k, i) => {
     const x = (7.5 + (129 / 6) * (i + 0.5)) * U;
@@ -128,8 +141,8 @@ export async function renderCard(player: IPlay): Promise<Blob> {
   return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("Não deu para gerar o PNG."))), "image/png"));
 }
 
-export async function downloadCard(player: IPlay) {
-  const url = URL.createObjectURL(await renderCard(player));
+export async function downloadCard(player: IPlay, team?: Team) {
+  const url = URL.createObjectURL(await renderCard(player, team));
   const slug = player.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const a = document.createElement("a");
   a.href = url;
