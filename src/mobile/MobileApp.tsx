@@ -9,7 +9,7 @@ import { IPlay } from "../services/api";
 import { sound } from "../audio/sound";
 import { useSound } from "../audio/useSound";
 import { CloudNotice } from "../ui/CloudPanel";
-import { DownloadCard } from "../ui/DownloadCard";
+import { DemoCard } from "../ui/DemoCard";
 import { PlayerCard } from "../ui/PlayerCard";
 import { TeamBadge } from "../ui/TeamBadge";
 import { Reel } from "../screens/Reel";
@@ -338,21 +338,12 @@ function MCards({ draw }: { draw: Draw }) {
       </div>
       <div className="m-cards-grid">
         {list.map((p) => (
-          <button key={p.id} className="m-card-btn" onClick={() => setOpen(p)} aria-label={`Abrir a carta de ${displayName(p.name)}`}>
+          <button key={p.id} className="m-card-btn" onClick={() => setOpen(p)} aria-label={`Montar e baixar a carta de ${displayName(p.name)}`}>
             <PlayerCard player={p} size="reel" team={teamFor(p)} />
           </button>
         ))}
       </div>
-      {open && (
-        <div className="m-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setOpen(null)}>
-          <div className="m-sheet m-card-sheet" role="dialog" aria-modal="true" aria-label={`Carta de ${displayName(open.name)}`}>
-            <div className="m-sheet-grip" aria-hidden="true" />
-            <PlayerCard player={open} size="reel" team={teamFor(open)} />
-            <DownloadCard player={open} team={teamFor(open)} />
-            <button className="m-ghost" onClick={() => setOpen(null)}>Fechar</button>
-          </div>
-        </div>
-      )}
+      {open && <DemoCard player={open} team={teamFor(open)} onClose={() => setOpen(null)} />}
     </div>
   );
 }

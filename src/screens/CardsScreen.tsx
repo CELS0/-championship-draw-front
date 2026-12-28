@@ -6,7 +6,7 @@ import { designOf, DESIGNS } from "../lib/designs";
 import { sound } from "../audio/sound";
 import { Logo } from "../ui/Logo";
 import { SoundControl } from "../ui/SoundControl";
-import { DownloadCard } from "../ui/DownloadCard";
+import { DemoCard } from "../ui/DemoCard";
 import { PlayerCard } from "../ui/PlayerCard";
 import "./CardsScreen.scss";
 
@@ -14,6 +14,7 @@ import "./CardsScreen.scss";
 export function CardsScreen({ players, pots, teamOf }: { players: IPlay[]; pots: number[]; teamOf: (p: IPlay) => number | undefined }) {
   const teamFor = (p: IPlay) => { const t = teamOf(p); return t === undefined ? undefined : TEAMS[t]; };
   const [selId, setSelId] = useState<string | null>(players[0]?.id ?? null);
+  const [demo, setDemo] = useState(false);
   const sel = players.find((p) => p.id === selId) ?? players[0];
 
   return (
@@ -70,7 +71,7 @@ export function CardsScreen({ players, pots, teamOf }: { players: IPlay[]; pots:
         {sel && (
           <aside className="cd-detail glass">
             <PlayerCard key={sel.id} player={sel} team={teamFor(sel)} size="lg" shine className="cd-flip" />
-            <DownloadCard key={`png-${sel.id}`} player={sel} team={teamFor(sel)} />
+            <button className="pill-btn cd-download" onClick={() => setDemo(true)}>Baixar PNG</button>
             <dl className="cd-facts">
               <div><dt>Design</dt><dd>{designOf(sel).name}</dd></div>
               <div><dt>Raridade</dt><dd>{tierForPot(sel.bowl).label}</dd></div>
@@ -81,6 +82,7 @@ export function CardsScreen({ players, pots, teamOf }: { players: IPlay[]; pots:
           </aside>
         )}
       </div>
+      {demo && sel && <DemoCard key={sel.id} player={sel} team={teamFor(sel)} onClose={() => setDemo(false)} />}
     </div>
   );
 }

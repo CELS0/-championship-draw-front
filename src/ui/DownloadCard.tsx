@@ -5,14 +5,14 @@ import { downloadCard } from "../lib/cardImage";
 import "./DownloadCard.scss";
 
 /** Botão que baixa a carta em PNG, do jeito que está na tela (no admin, mesmo antes de salvar). Com `team`, sai com o escudo do time. */
-export function DownloadCard({ player, team, disabled }: { player: IPlay; team?: Team; disabled?: boolean }) {
+export function DownloadCard({ player, team, disabled, suffix }: { player: IPlay; team?: Team; disabled?: boolean; suffix?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function run() {
     setBusy(true);
     setError("");
     try {
-      await downloadCard(player, team);
+      await downloadCard(player, team, suffix);
     } catch (e) {
       setError((e as Error).message);
     } finally {

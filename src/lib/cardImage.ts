@@ -141,12 +141,12 @@ export async function renderCard(player: IPlay, team?: Team): Promise<Blob> {
   return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("Não deu para gerar o PNG."))), "image/png"));
 }
 
-export async function downloadCard(player: IPlay, team?: Team) {
+export async function downloadCard(player: IPlay, team?: Team, suffix = "") {
   const url = URL.createObjectURL(await renderCard(player, team));
   const slug = player.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const a = document.createElement("a");
   a.href = url;
-  a.download = `carta-${slug || "jogador"}.png`;
+  a.download = `carta-${slug || "jogador"}${suffix}.png`;
   document.body.appendChild(a);
   a.click();
   a.remove();
