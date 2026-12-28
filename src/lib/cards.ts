@@ -15,6 +15,9 @@ export function displayName(name: string): string {
   return name.trim().toUpperCase();
 }
 
+/** Nome como na carta modelo: só as iniciais maiúsculas. */
+export const cardName = (name: string) => name.trim().toLowerCase().replace(/(^|[\s_.-])(\S)/g, (_, sep, c) => sep + c.toUpperCase());
+
 export function initials(name: string): string {
   const w = displayName(name).split(/[\s_]+/).filter(Boolean);
   if (w.length === 0) return "?";

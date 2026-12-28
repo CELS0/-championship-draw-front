@@ -1,0 +1,30 @@
+import { useState } from "react";
+import type { IPlay } from "../services/api";
+import { downloadCard } from "../lib/cardImage";
+import "./DownloadCard.scss";
+
+/** Botão que baixa a carta em PNG, do jeito que está na prévia (mesmo antes de salvar). */
+export function DownloadCard({ player, disabled }: { player: IPlay; disabled?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function run() {
+    setBusy(true);
+    setError("");
+    try {
+      await downloadCard(player);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="download-card">
+      <button type="button" onClick={run} disabled={busy || disabled}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16" /></svg>
+        {busy ? "Gerando…" : "Baixar PNG"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}

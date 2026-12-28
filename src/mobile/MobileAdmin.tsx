@@ -4,6 +4,7 @@ import { addPlayer, editPlayer, getPlayers, IPlay, removePlayer, restoreDefaultR
 import { clampStat, computeOverall, defaultStats, isGoalkeeper, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
 import { DESIGNS, designOf } from "../lib/designs";
 import { displayName, PLACEHOLDER_PHOTO, tierForPot } from "../lib/cards";
+import { DownloadCard } from "../ui/DownloadCard";
 import { PhotoField } from "../ui/PhotoField";
 import { PlayerCard } from "../ui/PlayerCard";
 import { Login, SESSION_KEY } from "../screens/AdminScreen";
@@ -232,7 +233,10 @@ function MobileEdit({ player, pots, defaultPot, onClose, onSave, onRemove }: {
         </header>
 
         <div className="m-edit-top">
-          <PlayerCard player={preview} size="reel" className="m-edit-card" />
+          <div className="m-edit-side">
+            <PlayerCard player={preview} size="reel" className="m-edit-card" />
+            <DownloadCard player={preview} disabled={sending} />
+          </div>
           <div className="m-edit-fields">
             <label>Nome<input value={name} onChange={(e) => setName(e.target.value)} required autoFocus={!player} /></label>
             <PhotoField id="m-photo" label="Foto" value={photo} onChange={setPhoto} onBusy={setSending} />
