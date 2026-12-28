@@ -1,5 +1,7 @@
 import { createPortal } from "react-dom";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { useCloud } from "../lib/cloud";
+import { CloudPanel } from "../ui/CloudPanel";
 import { TEAMS } from "../config/tournament";
 import { addPlayer, editPlayer, getPlayers, IPlay, removePlayer, restoreDefaultRoster, Stats, swapPlayers } from "../services/api";
 import { clampStat, computeOverall, defaultStats, GK_TRAITS, isGoalkeeper, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
@@ -57,6 +59,8 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
   const [overId, setOverId] = useState<string | null>(null);
   const [confirmRestore, setConfirmRestore] = useState(false);
   const [toast, setToast] = useState("");
+  const { epoch } = useCloud();
+  useEffect(() => setPlayers([...getPlayers()]), [epoch]);
 
   const pots = Array.from(new Set(players.map((p) => p.bowl))).filter((n) => n > 0).sort((a, b) => a - b);
   const newPot = (pots[pots.length - 1] ?? 0) + 1;
@@ -98,6 +102,8 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
           <button className="pill-btn" onClick={onLogout}>Sair</button>
         </div>
       </header>
+
+      <CloudPanel />
 
       <div className="ad-head">
         <div>
@@ -172,10 +178,10 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
 
       <BroadcastSettings />
 
-      <TeamsSettings onChange={(m) => { setToast(m); window.setTimeout(() => setToast(""), 2500); }} />
+      <TeamsSettings key={epoch} onChange={(m) => { setToast(m); window.setTimeout(() => setToast(""), 2500); }} />
 
       <footer className="ad-foot">
-        <p>As alterações ficam salvas neste navegador e valem para o sorteio deste computador. Mudar o elenco reinicia o sorteio.</p>
+        <p>Adicionar, remover ou trocar jogadores de pote reinicia o sorteio, também nos outros aparelhos. Áudio e transmissão valem só para este computador.</p>
         <button
           className="pill-btn danger"
           onClick={() => {

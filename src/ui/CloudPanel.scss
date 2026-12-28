@@ -1,0 +1,26 @@
+.cloud-btn {
+  height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap;
+  &:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); }
+  &:disabled { opacity: 0.55; cursor: default; }
+  &:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+  &.main { border-color: var(--gold); background: var(--gold); color: #141414; &:hover:not(:disabled) { background: #ffe27a; } }
+  &.quiet { border-color: transparent; background: none; color: var(--muted); font-weight: 500; }
+}
+.cloud-panel {
+  --tone: #9aa3c7;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--tone); background: rgba(255, 255, 255, 0.04);
+  &.tone-ok { --tone: #b0fc0b; } &.tone-warn { --tone: #ffcd1e; }
+  .cloud-text { flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted);
+    strong { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 15px; } i { width: 10px; height: 10px; border-radius: 50%; background: var(--tone); } }
+  .cloud-error { color: #ff9a9a; }
+  .cloud-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; form { display: flex; gap: 8px; input { width: 190px; height: 40px; } } }
+}
+.cloud-notice {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 18px;
+  background: #1a2047; border: 1px solid #ffcd1e; color: #fff; font-size: 13px; white-space: nowrap; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+// Celular: linha no topo, sem cobrir os botões
+.m-app > .cloud-notice { position: static; transform: none; flex-shrink: 0; justify-content: space-between; margin: 8px 12px 0; padding: 5px 5px 5px 12px; border-radius: 14px; font-size: 11px; white-space: normal; box-shadow: none;
+  .cloud-btn { height: 32px; padding: 0 10px; font-size: 11px; } }
+.m-sheet .cloud-panel { padding: 14px; .cloud-text { flex-basis: 100%; } .cloud-actions { width: 100%; > .cloud-btn { flex: 1; } form { width: 100%; input { flex: 1; width: auto; min-width: 0; } } } }
+.m-cloud-pill { display: inline-flex; align-items: center; gap: 7px; i { width: 9px; height: 9px; border-radius: 50%; background: #9aa3c7; } &.tone-ok i { background: #b0fc0b; } &.tone-warn i { background: #ffcd1e; } }

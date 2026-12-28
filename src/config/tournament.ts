@@ -1,4 +1,5 @@
 // Dados do evento. Edite aqui a cada edição.
+import { touch } from "../lib/changes";
 
 /** Data e hora do torneio (contagem regressiva da abertura). Horário de Brasília. */
 export const DRAW_DATE = new Date("2027-01-02T08:00:00-03:00");
@@ -25,13 +26,13 @@ const DEFAULT_TEAMS: Team[] = [
 ];
 
 // ---- Ajustes feitos na área admin (nome e logo), salvos neste navegador ----
-const TEAMS_KEY = "franca-teams-v1";
+export const TEAMS_KEY = "franca-teams-v1";
 type TeamOverride = { name?: string; logo?: string };
 
 function loadOverrides(): TeamOverride[] {
   try {
     const list = JSON.parse(localStorage.getItem(TEAMS_KEY) || "[]");
-    return Array.isArray(list) ? list : [];
+    return Array.isArray(list) ? Array.from(list, (t) => t ?? {}) : [];
   } catch {
     return [];
   }
@@ -40,11 +41,21 @@ function loadOverrides(): TeamOverride[] {
 /** Times em uso (padrão + ajustes do admin). Alterado no lugar por updateTeam. */
 export const TEAMS: Team[] = DEFAULT_TEAMS.map((t, i) => ({ ...t, ...loadOverrides()[i] }));
 
+/** Nome e logo alterados no admin (o que vai para o salvamento online). */
+export const savedTeamOverrides = loadOverrides;
+
+/** Relê os ajustes salvos (depois de receber a versão online). */
+export function reloadTeams() {
+  const overrides = loadOverrides();
+  DEFAULT_TEAMS.forEach((t, i) => { TEAMS[i] = { ...t, ...overrides[i] }; });
+}
+
 export function updateTeam(index: number, patch: TeamOverride) {
   const overrides = loadOverrides();
   overrides[index] = { ...overrides[index], ...patch };
   localStorage.setItem(TEAMS_KEY, JSON.stringify(overrides));
   Object.assign(TEAMS[index], patch);
+  touch();
 }
 
 export function resetTeam(index: number) {
@@ -52,6 +63,7 @@ export function resetTeam(index: number) {
   overrides[index] = {};
   localStorage.setItem(TEAMS_KEY, JSON.stringify(overrides));
   TEAMS[index] = { ...DEFAULT_TEAMS[index] };
+  touch();
 }
 
 /**

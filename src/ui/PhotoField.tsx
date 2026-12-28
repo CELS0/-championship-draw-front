@@ -8,7 +8,7 @@ type Props = { id: string; label: string; value: string; onChange: (url: string)
 export function PhotoField({ id, label, value, onChange, onBusy }: Props) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
-  // Arquivo esperando a senha de envio (pedida uma vez por sessão do navegador).
+  // Arquivo esperando a senha de envio (pedida uma vez por aparelho).
   const [pending, setPending] = useState<File | null>(null);
   const [password, setPassword] = useState("");
   const picker = useRef<HTMLInputElement>(null);

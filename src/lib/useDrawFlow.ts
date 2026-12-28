@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { IPlay } from "../services/api";
 import { sound } from "../audio/sound";
 import { displayName, prefersReducedMotion } from "./cards";
+import { setCloudBusy } from "./cloud";
 import { Draw } from "./useDraw";
 
 export type Phase = "idle" | "spinning" | "landed" | "reveal";
@@ -22,6 +23,10 @@ export function useDrawFlow(draw: Draw) {
     sound.preload();
     return () => clearTimeout(timer.current);
   }, []);
+
+  // Enquanto a roleta gira, mudanças de outros aparelhos esperam.
+  useEffect(() => { setCloudBusy(phase !== "idle"); }, [phase]);
+  useEffect(() => () => setCloudBusy(false), []);
 
   const potDone = draw.potDone(draw.pot);
   const next = draw.nextPot();

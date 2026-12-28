@@ -151,7 +151,6 @@
 }
 
 .m-card-btn { border: 0; padding: 0; background: none; display: block; border-radius: 16px; &:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; } }
-.m-card-sheet { align-items: center; > .pcard { font-size: min(12px, calc((100vh - 220px) / 27)); } .m-ghost { width: 100%; } }
 
 // ---- Times
 .m-teams {

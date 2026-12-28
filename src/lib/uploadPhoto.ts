@@ -3,7 +3,10 @@ const MAX_SIDE = 1000;
 
 export class WrongPassword extends Error {}
 
-export const savedPassword = () => sessionStorage.getItem(PASSWORD_KEY) ?? "";
+// Fica no aparelho até "Desconectar": o sorteio e o admin podem estar em abas diferentes.
+export const savedPassword = () => localStorage.getItem(PASSWORD_KEY) ?? "";
+export const savePassword = (password: string) => localStorage.setItem(PASSWORD_KEY, password);
+export const forgetPassword = () => localStorage.removeItem(PASSWORD_KEY);
 
 /** Reduz a foto no navegador: envio rápido e carta leve. Mantém a transparência quando houver. */
 async function shrink(file: File): Promise<Blob> {
@@ -40,10 +43,10 @@ export async function uploadPhoto(file: File, password: string): Promise<string>
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
-    sessionStorage.removeItem(PASSWORD_KEY);
+    forgetPassword();
     throw new WrongPassword(data.error);
   }
   if (!res.ok || !data.url) throw new Error(data.error || "Não deu para enviar a imagem.");
-  sessionStorage.setItem(PASSWORD_KEY, password);
+  savePassword(password);
   return data.url;
 }
