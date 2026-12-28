@@ -3,6 +3,7 @@ import { FormEvent, useState } from "react";
 import { TEAMS } from "../config/tournament";
 import { addPlayer, editPlayer, getPlayers, IPlay, removePlayer, restoreDefaultRoster, Stats, swapPlayers } from "../services/api";
 import { clampStat, computeOverall, defaultStats, GK_TRAITS, isGoalkeeper, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
+import { DownloadCard } from "../ui/DownloadCard";
 import { PhotoField } from "../ui/PhotoField";
 import { PlayerCard } from "../ui/PlayerCard";
 import { DESIGNS } from "../lib/designs";
@@ -277,6 +278,7 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
           <div className="ad-edit-preview">
             <PlayerCard player={preview} size="reel" />
             <span>Prévia da carta</span>
+            <DownloadCard player={preview} disabled={sending} />
           </div>
           <div className="ad-edit-fields">
             <h2 id="ad-edit-title" className="display">EDITAR JOGADOR</h2>

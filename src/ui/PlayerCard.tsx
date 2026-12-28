@@ -1,6 +1,6 @@
 import { CSSProperties, useState } from "react";
 import { IPlay } from "../services/api";
-import { displayName, initials, PLACEHOLDER_PHOTO } from "../lib/cards";
+import { cardName, displayName, initials, PLACEHOLDER_PHOTO } from "../lib/cards";
 import { designOf } from "../lib/designs";
 import { overallOf, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
 import { Team } from "../config/tournament";
@@ -16,9 +16,6 @@ type Props = {
   className?: string;
   style?: CSSProperties;
 };
-
-/** Nome como na carta modelo: só as iniciais maiúsculas. */
-const cardName = (name: string) => name.trim().toLowerCase().replace(/(^|[\s_.-])(\S)/g, (_, sep, c) => sep + c.toUpperCase());
 
 /**
  * Carta do jogador: a arte do modelo (lib/designs.ts) com geral, posição, foto, nome e
