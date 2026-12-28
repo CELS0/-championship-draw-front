@@ -16,7 +16,7 @@
   .ad-sub { margin-top: 8px; color: var(--muted); font-size: 15px; }
 
   .ad-add { display: flex; align-items: flex-end; gap: 12px; padding: 16px; border-radius: 20px; }
-  .ad-field { display: flex; flex-direction: column; gap: 6px; width: 170px; &.wide { width: 260px; } }
+  .ad-field { display: flex; flex-direction: column; gap: 6px; width: 170px; &.wide { width: 440px; } }
   .ad-add-btn { height: 44px; font-size: 18px; padding: 0 22px; border-radius: 12px; }
 
   .ad-warn { padding: 14px 18px; border-radius: 16px; background: rgba(255, 205, 30, 0.12); border: 1px solid rgba(255, 205, 30, 0.45); color: #ffe27a; font-size: 14px; }

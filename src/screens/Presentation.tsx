@@ -104,18 +104,23 @@ function Slideshow({ slides, title }: { slides: Slide[]; title: string }) {
 
 /* ---------------- Slides comuns ---------------- */
 
-/** Slide de um patrocinador (os slides de patrocínio se revezam entre eles). */
-function SponsorSlide({ n }: { n: number }) {
-  const sp = SPONSORS[n % SPONSORS.length];
+const joinNames = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}` : names[0]);
+
+/** Slide de patrocínio: todos os patrocinadores juntos, para nenhum ficar de fora. */
+function SponsorSlide() {
   return (
     <div className="sl-sponsor">
       <div className="sl-sponsor-copy">
         <div className="sl-eyebrow orange">{SPONSORS.length > 1 ? "PATROCINADORES OFICIAIS" : "PATROCINADOR OFICIAL"}</div>
-        <div className={`sl-sponsor-tile ${sp.pad ? "is-pad" : ""}`} style={{ background: sp.tile, ["--glow" as string]: sp.glow }}>
-          <img src={sp.logo} alt={sp.name} />
+        <div className="sl-sponsor-tiles">
+          {SPONSORS.map((sp) => (
+            <div key={sp.name} className={`sl-sponsor-tile ${sp.pad ? "is-pad" : ""}`} style={{ background: sp.tile, ["--glow" as string]: sp.glow }}>
+              <img src={sp.logo} alt={sp.name} />
+            </div>
+          ))}
         </div>
-        <p className="sl-sponsor-thanks">Obrigado, {sp.name}, por fazer o Torneio dos Franças acontecer.</p>
-        {sp.notice && <span className="sl-notice">{sp.notice}</span>}
+        <p className="sl-sponsor-thanks">Obrigado, {joinNames(SPONSORS.map((sp) => sp.name))}, por fazer o Torneio dos Franças acontecer.</p>
+        {SPONSORS.filter((sp) => sp.notice).map((sp) => <span key={sp.name} className="sl-notice">{sp.name}: {sp.notice}</span>)}
       </div>
       <img className="sl-mascot" src="/brand/mascote.webp" alt="Mascote do torneio" />
     </div>
@@ -162,7 +167,6 @@ const positionName = (code: string) => POSITIONS.find((p) => p.code === code)?.n
 
 export function PlayersShow({ draw }: { draw: Draw }) {
   const slides = useMemo<Slide[]>(() => {
-    let sponsorN = 0;
     const list: Slide[] = [
       {
         key: "intro",
@@ -181,7 +185,7 @@ export function PlayersShow({ draw }: { draw: Draw }) {
           </div>
         ),
       },
-      { key: "sponsor-0", ms: 7000, mascot: "none", node: <SponsorSlide n={sponsorN++} /> },
+      { key: "sponsor-0", ms: 7000, mascot: "none", node: <SponsorSlide /> },
     ];
     draw.pots.forEach((pot) => {
       const players = draw.inPot(pot);
@@ -225,7 +229,7 @@ export function PlayersShow({ draw }: { draw: Draw }) {
           ),
         });
       });
-      list.push({ key: `sponsor-${pot}`, ms: 6000, mascot: "none", node: <SponsorSlide n={sponsorN++} /> });
+      list.push({ key: `sponsor-${pot}`, ms: 6000, mascot: "none", node: <SponsorSlide /> });
     });
     return list;
   }, [draw]);
@@ -237,7 +241,6 @@ export function PlayersShow({ draw }: { draw: Draw }) {
 
 export function TeamsShow({ draw }: { draw: Draw }) {
   const slides = useMemo<Slide[]>(() => {
-    let sponsorN = 0;
     const teams = TEAMS.map((team, t) => ({ team, players: draw.teamPlayers(t) }));
     const any = teams.some((x) => x.players.length > 0);
     const badges = (
@@ -264,7 +267,7 @@ export function TeamsShow({ draw }: { draw: Draw }) {
           </div>
         ),
       },
-      { key: "sponsor-0", ms: 7000, mascot: "none", node: <SponsorSlide n={sponsorN++} /> },
+      { key: "sponsor-0", ms: 7000, mascot: "none", node: <SponsorSlide /> },
     ];
     if (any) {
       teams.forEach(({ team, players }, t) => {
@@ -291,7 +294,7 @@ export function TeamsShow({ draw }: { draw: Draw }) {
             </div>
           ),
         });
-        if (t % 2 === 1) list.push({ key: `sponsor-${t}`, ms: 6000, mascot: "none", node: <SponsorSlide n={sponsorN++} /> });
+        if (t % 2 === 1) list.push({ key: `sponsor-${t}`, ms: 6000, mascot: "none", node: <SponsorSlide /> });
       });
       list.push({
         key: "final",

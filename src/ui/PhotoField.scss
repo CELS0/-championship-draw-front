@@ -1,0 +1,14 @@
+.photo-field {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0;
+  .photo-row { display: flex; gap: 8px; input { flex: 1; min-width: 0; width: 100%; } }
+  .photo-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; padding: 0 14px;
+    border-radius: 12px; border: 1px solid var(--gold); background: rgba(255, 205, 30, 0.14); color: #ffe27a; font-size: 13px; font-weight: 700; white-space: nowrap;
+    &:hover:not(:disabled) { background: rgba(255, 205, 30, 0.26); }
+    &:disabled { opacity: 0.55; cursor: default; }
+    &:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+  }
+  .photo-msg { font-size: 12px; color: #c9f58a; &.is-error { color: #ff9a9a; } }
+}
+// Celular: rótulo compacto, como os outros campos do formulário
+.m-edit-fields .photo-field { gap: 3px; .photo-btn { padding: 0 10px; border-radius: 10px; font-size: 12px; } .photo-msg { font-size: 11px; } }
