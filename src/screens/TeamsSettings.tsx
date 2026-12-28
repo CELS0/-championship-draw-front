@@ -29,14 +29,14 @@ export function TeamsSettings({ onChange, single = false }: { onChange: (message
   }
 
   return (
-    <section className="ad-teams">
-      <div className="ad-section-head">
+    <section className="gst-teams">
+      <div className="gst-section-head">
         <h2 className="display">TIMES E LOGOS</h2>
         <p>Escolha a logo de cada time do seu computador ou cole um link. PNG com fundo transparente fica melhor.</p>
       </div>
-      {error && <div className="ad-warn" role="alert">{error}</div>}
+      {error && <div className="gst-warn" role="alert">{error}</div>}
       {single && (
-        <div className="ad-team-tabs" role="tablist" aria-label="Escolha o time">
+        <div className="gst-team-tabs" role="tablist" aria-label="Escolha o time">
           {TEAMS.map((t, i) => (
             <button key={i} role="tab" aria-selected={selected === i} className={selected === i ? "on" : ""} onClick={() => setSelected(i)}>
               <TeamBadge team={t} size={26} />
@@ -45,16 +45,16 @@ export function TeamsSettings({ onChange, single = false }: { onChange: (message
           ))}
         </div>
       )}
-      <div className="ad-teams-grid">
+      <div className="gst-teams-grid">
         {TEAMS.map((t, i) => {
           if (single && i !== selected) return null;
           const isLink = t.logo && /^https?:/.test(t.logo);
           return (
-            <div key={i} className="ad-team glass">
-              <div className="ad-team-preview">
+            <div key={i} className="gst-team glass">
+              <div className="gst-team-preview">
                 <TeamBadge team={t} size={72} />
               </div>
-              <div className="ad-field">
+              <div className="gst-field">
                 <label htmlFor={`team-name-${i}`}>Nome do time</label>
                 <input
                   id={`team-name-${i}`}
@@ -65,12 +65,12 @@ export function TeamsSettings({ onChange, single = false }: { onChange: (message
                   }}
                 />
               </div>
-              <label className="pill-btn ad-upload">
+              <label className="pill-btn gst-upload">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg>
                 Escolher logo do computador
                 <input type="file" accept="image/*" onChange={(e) => { upload(i, e.target.files?.[0]); e.target.value = ""; }} />
               </label>
-              <div className="ad-field">
+              <div className="gst-field">
                 <label htmlFor={`team-logo-${i}`}>ou link da imagem</label>
                 <input
                   id={`team-logo-${i}`}
@@ -83,7 +83,7 @@ export function TeamsSettings({ onChange, single = false }: { onChange: (message
                   }}
                 />
               </div>
-              <button className="ad-team-reset" onClick={() => { resetTeam(i); refresh("Time voltou ao padrão"); }}>
+              <button className="gst-team-reset" onClick={() => { resetTeam(i); refresh("Time voltou ao padrão"); }}>
                 Voltar ao padrão
               </button>
             </div>

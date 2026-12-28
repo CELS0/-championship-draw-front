@@ -40,12 +40,12 @@ export function Login({ onOk }: { onOk: () => void }) {
       <header className="topbar">
         <a className="pill-btn" href="#/">← Voltar</a>
       </header>
-      <form className="ad-login glass" onSubmit={submit}>
+      <form className="gst-login glass" onSubmit={submit}>
         <Logo />
         <h1 className="display">ÁREA ADMIN</h1>
-        <label htmlFor="ad-pass">Senha</label>
-        <input id="ad-pass" type="password" inputMode="numeric" autoFocus value={value} onChange={(e) => { setValue(e.target.value); setError(false); }} aria-invalid={error} aria-describedby={error ? "ad-pass-err" : undefined} />
-        {error && <p id="ad-pass-err" className="ad-error" role="alert">Senha incorreta.</p>}
+        <label htmlFor="gst-pass">Senha</label>
+        <input id="gst-pass" type="password" inputMode="numeric" autoFocus value={value} onChange={(e) => { setValue(e.target.value); setError(false); }} aria-invalid={error} aria-describedby={error ? "gst-pass-err" : undefined} />
+        {error && <p id="gst-pass-err" className="gst-error" role="alert">Senha incorreta.</p>}
         <button className="cta" type="submit">ENTRAR</button>
       </form>
     </div>
@@ -105,21 +105,21 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
 
       <CloudPanel />
 
-      <div className="ad-head">
+      <div className="gst-head">
         <div>
-          <h1 className="display ad-title">JOGADORES E POTES</h1>
-          <p className="ad-sub">{players.length} jogadores em {pots.length} potes. Arraste um jogador para cima de outro, de outro pote, para trocar os dois de lugar. Clique num jogador para editar.</p>
+          <h1 className="display gst-title">JOGADORES E POTES</h1>
+          <p className="gst-sub">{players.length} jogadores em {pots.length} potes. Arraste um jogador para cima de outro, de outro pote, para trocar os dois de lugar. Clique num jogador para editar.</p>
         </div>
         <AddForm pots={columns} onAdd={(name, photo, pot) => { addPlayer(name, photo, pot); refresh(`${displayName(name)} adicionado ao Pote ${pot}`); }} />
       </div>
 
       {badPots.length > 0 && (
-        <div className="ad-warn" role="status">
+        <div className="gst-warn" role="status">
           Cada pote precisa ter exatamente {TEAMS.length} jogadores (um por time). Confira: {badPots.map((n) => `Pote ${n}`).join(", ")}.
         </div>
       )}
 
-      <div className="ad-board">
+      <div className="gst-board">
         {pots.map((n) => {
           const list = players.filter((p) => p.bowl === n);
           const ok = list.length === TEAMS.length;
@@ -127,20 +127,20 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
           return (
             <section
               key={n}
-              className="ad-col"
+              className="gst-col"
               aria-label={`Pote ${n}`}
             >
-              <div className="ad-col-head">
-                <div className="ad-col-title">
-                  <span className="ad-col-chip" style={{ background: tier.bg }} />
+              <div className="gst-col-head">
+                <div className="gst-col-title">
+                  <span className="gst-col-chip" style={{ background: tier.bg }} />
                   {`POTE ${n}`}
                 </div>
-                <span className={`ad-count ${ok ? "ok" : "bad"}`}>{list.length}/{TEAMS.length}</span>
+                <span className={`gst-count ${ok ? "ok" : "bad"}`}>{list.length}/{TEAMS.length}</span>
               </div>
               {list.map((p) => (
                 <button
                   key={p.id}
-                  className={`ad-player ${dragId === p.id ? "is-dragging" : ""} ${overId === p.id ? "is-target" : ""}`}
+                  className={`gst-player ${dragId === p.id ? "is-dragging" : ""} ${overId === p.id ? "is-target" : ""}`}
                   draggable
                   onDragStart={(e) => { setDragId(p.id); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", p.id); }}
                   onDragEnd={() => { setDragId(null); setOverId(null); }}
@@ -163,9 +163,9 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
                 >
                   <Avatar player={p} />
                   <span>{displayName(p.name)}</span>
-                  {isGoalkeeper(p) && <em className="ad-gk-tag" title="Goleiro"><GloveIcon size={12} /> GOL</em>}
-                  {overId === p.id && <em className="ad-swap">TROCAR</em>}
-                  <svg className="ad-grip" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="6" r="2" /><circle cx="16" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="8" cy="18" r="2" /><circle cx="16" cy="18" r="2" /></svg>
+                  {isGoalkeeper(p) && <em className="gst-gk-tag" title="Goleiro"><GloveIcon size={12} /> GOL</em>}
+                  {overId === p.id && <em className="gst-swap">TROCAR</em>}
+                  <svg className="gst-grip" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="6" r="2" /><circle cx="16" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="8" cy="18" r="2" /><circle cx="16" cy="18" r="2" /></svg>
                 </button>
               ))}
               
@@ -180,7 +180,7 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
 
       <TeamsSettings key={epoch} onChange={(m) => { setToast(m); window.setTimeout(() => setToast(""), 2500); }} />
 
-      <footer className="ad-foot">
+      <footer className="gst-foot">
         <p>Adicionar, remover ou trocar jogadores de pote reinicia o sorteio, também nos outros aparelhos. Áudio e transmissão valem só para este computador.</p>
         <button
           className="pill-btn danger"
@@ -205,7 +205,7 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
         />
       )}
 
-      {toast && <div className="ad-toast" role="status">{toast}</div>}
+      {toast && <div className="gst-toast" role="status">{toast}</div>}
     </div>
   );
 }
@@ -217,7 +217,7 @@ function AddForm({ pots, onAdd }: { pots: number[]; onAdd: (name: string, photo:
   const [sending, setSending] = useState(false);
   return (
     <form
-      className="ad-add glass"
+      className="gst-add glass"
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim() || sending) return;
@@ -226,20 +226,20 @@ function AddForm({ pots, onAdd }: { pots: number[]; onAdd: (name: string, photo:
         setPhoto("");
       }}
     >
-      <div className="ad-field">
+      <div className="gst-field">
         <label htmlFor="add-name">Nome</label>
         <input id="add-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: JOÃO" required />
       </div>
-      <div className="ad-field wide">
+      <div className="gst-field wide">
         <PhotoField id="add-photo" label="Foto (opcional)" value={photo} onChange={setPhoto} onBusy={setSending} />
       </div>
-      <div className="ad-field">
+      <div className="gst-field">
         <label htmlFor="add-pot">Pote</label>
         <select id="add-pot" value={pot} onChange={(e) => setPot(Number(e.target.value))}>
           {pots.map((n) => <option key={n} value={n}>Pote {n}</option>)}
         </select>
       </div>
-      <button className="cta ad-add-btn" type="submit" disabled={sending}>ADICIONAR</button>
+      <button className="cta gst-add-btn" type="submit" disabled={sending}>ADICIONAR</button>
     </form>
   );
 }
@@ -275,27 +275,27 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
     setStats((s) => ({ ...s, [k]: v === "" ? 1 : clampStat(Number(v)) }));
   };
   return createPortal(
-    <div className="admin ad-admin-portal"><div className="ad-modal" role="dialog" aria-modal="true" aria-labelledby="ad-edit-title" onKeyDown={(e) => e.key === "Escape" && onClose()} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="ad-dialog ad-dialog-wide glass" onSubmit={(e) => {
+    <div className="admin gst-admin-portal"><div className="gst-modal" role="dialog" aria-modal="true" aria-labelledby="gst-edit-title" onKeyDown={(e) => e.key === "Escape" && onClose()} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <form className="gst-dialog gst-dialog-wide glass" onSubmit={(e) => {
         e.preventDefault();
         if (name.trim() && !sending) onSave({ name: name.trim().toUpperCase(), photo: photo.trim() || PLACEHOLDER_PHOTO, bowl, position, stats, overall: manualOvr ? clampStat(ovr) : undefined, design });
       }}>
-        <div className="ad-edit-layout">
-          <div className="ad-edit-preview">
+        <div className="gst-edit-layout">
+          <div className="gst-edit-preview">
             <PlayerCard player={preview} size="reel" />
             <span>Prévia da carta</span>
             <DownloadCard player={preview} disabled={sending} />
           </div>
-          <div className="ad-edit-fields">
-            <h2 id="ad-edit-title" className="display">EDITAR JOGADOR</h2>
-            <div className="ad-field">
+          <div className="gst-edit-fields">
+            <h2 id="gst-edit-title" className="display">EDITAR JOGADOR</h2>
+            <div className="gst-field">
               <label htmlFor="ed-name">Nome</label>
               <input id="ed-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
             </div>
-            <div className="ad-field">
+            <div className="gst-field">
               <PhotoField id="ed-photo" label="Foto" value={photo} onChange={setPhoto} onBusy={setSending} />
             </div>
-            <div className="ad-field">
+            <div className="gst-field">
               <label htmlFor="ed-pot">Pote</label>
               <select id="ed-pot" value={bowl} onChange={(e) => {
                 const n = Number(e.target.value);
@@ -305,12 +305,12 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
                 {options.map((n) => <option key={n} value={n}>Pote {n}</option>)}
               </select>
             </div>
-            <div className="ad-field">
+            <div className="gst-field">
               <label id="ed-pos-label">Posição</label>
-              <div className="ad-positions" role="radiogroup" aria-labelledby="ed-pos-label">
+              <div className="gst-positions" role="radiogroup" aria-labelledby="ed-pos-label">
                 {POSITIONS.map((p) => (
                   <button key={p.code} type="button" role="radio" aria-checked={position === p.code}
-                    className={`ad-pos ${p.code === "GOL" ? "gk" : ""} ${position === p.code ? "on" : ""}`}
+                    className={`gst-pos ${p.code === "GOL" ? "gk" : ""} ${position === p.code ? "on" : ""}`}
                     onClick={() => changePosition(p.code)}>
                     {p.code === "GOL" && <GloveIcon size={20} />}
                     <strong>{p.code}</strong>
@@ -319,36 +319,36 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
                 ))}
               </div>
               {position === "GOL" && (
-                <p className="ad-gk-note">
+                <p className="gst-gk-note">
                   <GloveIcon size={16} /> Goleiro: a carta usa os atributos de goleiro, {GK_TRAITS}, e o geral é calculado com os pesos de goleiro.
                 </p>
               )}
             </div>
-            <div className="ad-field">
+            <div className="gst-field">
               <label>Design da carta · {design ? DESIGNS.find((x) => x.key === design)?.name : "Automático (distribuído entre os jogadores)"}</label>
-              <div className="ad-designs" role="radiogroup" aria-label="Design da carta">
-                <button type="button" role="radio" aria-checked={!design} className={`ad-design auto ${!design ? "on" : ""}`} onClick={() => setDesign(undefined)} title="Automático">AUTO</button>
+              <div className="gst-designs" role="radiogroup" aria-label="Design da carta">
+                <button type="button" role="radio" aria-checked={!design} className={`gst-design auto ${!design ? "on" : ""}`} onClick={() => setDesign(undefined)} title="Automático">AUTO</button>
                 {DESIGNS.map((x) => (
                   <button key={x.key} type="button" role="radio" aria-checked={design === x.key} title={x.name}
-                    className={`ad-design ${design === x.key ? "on" : ""}`}
+                    className={`gst-design ${design === x.key ? "on" : ""}`}
                     style={{ backgroundImage: `url(${x.img})` }} onClick={() => setDesign(x.key)}>
                     <span>{x.name}</span>
                   </button>
                 ))}
               </div>
             </div>
-            <fieldset className="ad-stats">
+            <fieldset className="gst-stats">
               <legend>{position === "GOL" ? "Atributos de goleiro" : "Atributos"} (1 a 99){!statsTouched && <em> · provisórios, gerados pelo pote e pela posição</em>}</legend>
               {STAT_KEYS.map((k) => (
-                <div key={k} className="ad-stat">
+                <div key={k} className="gst-stat">
                   <label htmlFor={`ed-${k}`}><strong>{labels[k].short}</strong> {labels[k].name}</label>
                   <input type="range" min={1} max={99} value={stats[k]} onChange={(e) => setStat(k, e.target.value)} aria-label={labels[k].name} />
                   <input id={`ed-${k}`} type="number" min={1} max={99} value={stats[k]} onChange={(e) => setStat(k, e.target.value)} />
                 </div>
               ))}
             </fieldset>
-            <div className="ad-ovr">
-              <label className="ad-check">
+            <div className="gst-ovr">
+              <label className="gst-check">
                 <input type="checkbox" checked={manualOvr} onChange={(e) => { setManualOvr(e.target.checked); if (e.target.checked) setOvr(autoOvr); }} />
                 Definir o geral manualmente
               </label>
@@ -360,13 +360,13 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
             </div>
           </div>
         </div>
-        <div className="ad-dialog-actions">
+        <div className="gst-dialog-actions">
           <button type="button" className="pill-btn danger" onClick={() => (confirmDel ? onRemove() : setConfirmDel(true))}>
             {confirmDel ? "Confirmar remoção" : "Remover jogador"}
           </button>
           <div style={{ display: "flex", gap: 10 }}>
             <button type="button" className="pill-btn" onClick={onClose}>Cancelar</button>
-            <button type="submit" className="pill-btn ad-save">Salvar</button>
+            <button type="submit" className="pill-btn gst-save">Salvar</button>
           </div>
         </div>
       </form>
@@ -380,7 +380,7 @@ function Avatar({ player, big = false }: { player: IPlay; big?: boolean }) {
   const tier = tierForPot(player.bowl);
   const ok = player.photo && player.photo !== PLACEHOLDER_PHOTO && broken !== player.photo;
   return (
-    <span className={`ad-avatar ${big ? "big" : ""}`} style={{ background: tier.bg, color: tier.ink }}>
+    <span className={`gst-avatar ${big ? "big" : ""}`} style={{ background: tier.bg, color: tier.ink }}>
       {ok ? <img src={player.photo} alt="" draggable={false} onError={() => setBroken(player.photo)} /> : initials(player.name || "?")}
     </span>
   );
