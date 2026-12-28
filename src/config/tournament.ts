@@ -55,16 +55,15 @@ export function resetTeam(index: number) {
 }
 
 /**
- * Patrocinador exibido na tela inicial. Coloque o arquivo oficial da logo em
- * public/brand/patrocinador.png (PNG com fundo transparente ou SVG; ajuste o caminho se mudar).
- * Enquanto o arquivo não existir, aparece o nome em texto.
+ * Patrocinadores exibidos na tela inicial e nas apresentações (nesta ordem).
+ * Logos em public/brand/. "tile" é o fundo do quadro da logo; "notice" é um aviso
+ * que aparece junto da marca (o de apostas é obrigatório para a Betano).
  */
-export const SPONSOR = {
-  name: "Betano",
-  logo: "/brand/patrocinador.png",
-  /** Aviso obrigatório em divulgação de apostas. */
-  notice: "18+ · Jogue com responsabilidade",
-};
+export type Sponsor = { name: string; logo: string; tile: string; glow: string; pad: boolean; notice?: string };
+export const SPONSORS: Sponsor[] = [
+  { name: "Betano", logo: "/brand/patrocinador.png", tile: "#FF3C00", glow: "255, 60, 0", pad: false, notice: "18+ · Jogue com responsabilidade" },
+  { name: "Fatal Model", logo: "/brand/patrocinador2.webp", tile: "#FFFFFF", glow: "219, 84, 87", pad: true },
+];
 
 /** Músicas do sorteio (arquivos no S3 do torneio). */
 export const MUSIC = {

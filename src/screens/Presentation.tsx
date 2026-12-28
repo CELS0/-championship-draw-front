@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { DRAW_DATE, DRAW_INFO, SPONSOR, TEAMS } from "../config/tournament";
+import { DRAW_DATE, DRAW_INFO, SPONSORS, TEAMS } from "../config/tournament";
 import { Draw } from "../lib/useDraw";
 import { useCountdown } from "../lib/useCountdown";
 import { displayName, tierForPot } from "../lib/cards";
@@ -69,7 +69,11 @@ function Slideshow({ slides, title }: { slides: Slide[]; title: string }) {
         <div className="show-top-right">
           <div className="show-sponsor-mini">
             <span>OFERECIMENTO</span>
-            <img src={SPONSOR.logo} alt={SPONSOR.name} />
+            {SPONSORS.map((sp) => (
+              <div key={sp.name} className={`show-chip ${sp.pad ? "is-pad" : ""}`} style={{ background: sp.tile }}>
+                <img src={sp.logo} alt={sp.name} />
+              </div>
+            ))}
           </div>
           <SoundControl />
         </div>
@@ -100,16 +104,18 @@ function Slideshow({ slides, title }: { slides: Slide[]; title: string }) {
 
 /* ---------------- Slides comuns ---------------- */
 
-function SponsorSlide() {
+/** Slide de um patrocinador (os slides de patrocínio se revezam entre eles). */
+function SponsorSlide({ n }: { n: number }) {
+  const sp = SPONSORS[n % SPONSORS.length];
   return (
     <div className="sl-sponsor">
       <div className="sl-sponsor-copy">
-        <div className="sl-eyebrow orange">PATROCINADOR OFICIAL</div>
-        <div className="sl-sponsor-tile">
-          <img src={SPONSOR.logo} alt={SPONSOR.name} />
+        <div className="sl-eyebrow orange">{SPONSORS.length > 1 ? "PATROCINADORES OFICIAIS" : "PATROCINADOR OFICIAL"}</div>
+        <div className={`sl-sponsor-tile ${sp.pad ? "is-pad" : ""}`} style={{ background: sp.tile, ["--glow" as string]: sp.glow }}>
+          <img src={sp.logo} alt={sp.name} />
         </div>
-        <p className="sl-sponsor-thanks">Obrigado por fazer o Torneio dos Franças acontecer.</p>
-        <span className="sl-notice">{SPONSOR.notice}</span>
+        <p className="sl-sponsor-thanks">Obrigado, {sp.name}, por fazer o Torneio dos Franças acontecer.</p>
+        {sp.notice && <span className="sl-notice">{sp.notice}</span>}
       </div>
       <img className="sl-mascot" src="/brand/mascote.webp" alt="Mascote do torneio" />
     </div>
@@ -156,6 +162,7 @@ const positionName = (code: string) => POSITIONS.find((p) => p.code === code)?.n
 
 export function PlayersShow({ draw }: { draw: Draw }) {
   const slides = useMemo<Slide[]>(() => {
+    let sponsorN = 0;
     const list: Slide[] = [
       {
         key: "intro",
@@ -174,7 +181,7 @@ export function PlayersShow({ draw }: { draw: Draw }) {
           </div>
         ),
       },
-      { key: "sponsor-0", ms: 7000, mascot: "none", node: <SponsorSlide /> },
+      { key: "sponsor-0", ms: 7000, mascot: "none", node: <SponsorSlide n={sponsorN++} /> },
     ];
     draw.pots.forEach((pot) => {
       const players = draw.inPot(pot);
@@ -218,7 +225,7 @@ export function PlayersShow({ draw }: { draw: Draw }) {
           ),
         });
       });
-      list.push({ key: `sponsor-${pot}`, ms: 6000, mascot: "none", node: <SponsorSlide /> });
+      list.push({ key: `sponsor-${pot}`, ms: 6000, mascot: "none", node: <SponsorSlide n={sponsorN++} /> });
     });
     return list;
   }, [draw]);
@@ -230,6 +237,7 @@ export function PlayersShow({ draw }: { draw: Draw }) {
 
 export function TeamsShow({ draw }: { draw: Draw }) {
   const slides = useMemo<Slide[]>(() => {
+    let sponsorN = 0;
     const teams = TEAMS.map((team, t) => ({ team, players: draw.teamPlayers(t) }));
     const any = teams.some((x) => x.players.length > 0);
     const badges = (
@@ -256,7 +264,7 @@ export function TeamsShow({ draw }: { draw: Draw }) {
           </div>
         ),
       },
-      { key: "sponsor-0", ms: 7000, mascot: "none", node: <SponsorSlide /> },
+      { key: "sponsor-0", ms: 7000, mascot: "none", node: <SponsorSlide n={sponsorN++} /> },
     ];
     if (any) {
       teams.forEach(({ team, players }, t) => {
@@ -283,7 +291,7 @@ export function TeamsShow({ draw }: { draw: Draw }) {
             </div>
           ),
         });
-        if (t % 2 === 1) list.push({ key: `sponsor-${t}`, ms: 6000, mascot: "none", node: <SponsorSlide /> });
+        if (t % 2 === 1) list.push({ key: `sponsor-${t}`, ms: 6000, mascot: "none", node: <SponsorSlide n={sponsorN++} /> });
       });
       list.push({
         key: "final",

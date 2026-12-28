@@ -5,8 +5,9 @@ import { TeamBadge } from "../ui/TeamBadge";
 const MAX_BYTES = 1.5 * 1024 * 1024;
 
 /** Admin: nome e logo de cada time (logo enviada do computador ou por link). */
-export function TeamsSettings({ onChange }: { onChange: (message: string) => void }) {
+export function TeamsSettings({ onChange, single = false }: { onChange: (message: string) => void; single?: boolean }) {
   const [, force] = useState(0);
+  const [selected, setSelected] = useState(0); // celular: um time por vez
   const [error, setError] = useState<string | null>(null);
   const refresh = (message: string) => { force((n) => n + 1); onChange(message); };
 
@@ -34,8 +35,19 @@ export function TeamsSettings({ onChange }: { onChange: (message: string) => voi
         <p>Escolha a logo de cada time do seu computador ou cole um link. PNG com fundo transparente fica melhor.</p>
       </div>
       {error && <div className="ad-warn" role="alert">{error}</div>}
+      {single && (
+        <div className="ad-team-tabs" role="tablist" aria-label="Escolha o time">
+          {TEAMS.map((t, i) => (
+            <button key={i} role="tab" aria-selected={selected === i} className={selected === i ? "on" : ""} onClick={() => setSelected(i)}>
+              <TeamBadge team={t} size={26} />
+              <span>{t.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="ad-teams-grid">
         {TEAMS.map((t, i) => {
+          if (single && i !== selected) return null;
           const isLink = t.logo && /^https?:/.test(t.logo);
           return (
             <div key={i} className="ad-team glass">

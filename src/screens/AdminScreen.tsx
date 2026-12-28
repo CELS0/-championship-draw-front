@@ -2,19 +2,20 @@ import { createPortal } from "react-dom";
 import { FormEvent, useState } from "react";
 import { TEAMS } from "../config/tournament";
 import { addPlayer, editPlayer, getPlayers, IPlay, removePlayer, restoreDefaultRoster, Stats, swapPlayers } from "../services/api";
-import { clampStat, computeOverall, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
+import { clampStat, computeOverall, defaultStats, GK_TRAITS, isGoalkeeper, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
 import { PlayerCard } from "../ui/PlayerCard";
 import { DESIGNS } from "../lib/designs";
 import { displayName, initials, PLACEHOLDER_PHOTO, tierForPot } from "../lib/cards";
 import { Logo } from "../ui/Logo";
 import { TeamsSettings } from "./TeamsSettings";
 import { AudioSettings } from "./AudioSettings";
+import { BroadcastSettings } from "./BroadcastSettings";
 import "./AdminScreen.scss";
 
 // Atenção: senha no front-end não é segurança de verdade (qualquer um pode ler o código
 // publicado). Serve só para esconder a área admin de quem assiste ao sorteio.
 const ADMIN_PASSWORD = "120768";
-const SESSION_KEY = "franca-admin";
+export const SESSION_KEY = "franca-admin";
 
 export function AdminScreen({ onRosterChange }: { onRosterChange: () => void }) {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem(SESSION_KEY) === "1");
@@ -22,7 +23,7 @@ export function AdminScreen({ onRosterChange }: { onRosterChange: () => void }) 
   return <Admin onRosterChange={onRosterChange} onLogout={() => { sessionStorage.removeItem(SESSION_KEY); setAuthed(false); }} />;
 }
 
-function Login({ onOk }: { onOk: () => void }) {
+export function Login({ onOk }: { onOk: () => void }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
   function submit(e: FormEvent) {
@@ -154,6 +155,7 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
                 >
                   <Avatar player={p} />
                   <span>{displayName(p.name)}</span>
+                  {isGoalkeeper(p) && <em className="ad-gk-tag" title="Goleiro"><GloveIcon size={12} /> GOL</em>}
                   {overId === p.id && <em className="ad-swap">TROCAR</em>}
                   <svg className="ad-grip" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="6" r="2" /><circle cx="16" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="8" cy="18" r="2" /><circle cx="16" cy="18" r="2" /></svg>
                 </button>
@@ -165,6 +167,8 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
       </div>
 
       <AudioSettings />
+
+      <BroadcastSettings />
 
       <TeamsSettings onChange={(m) => { setToast(m); window.setTimeout(() => setToast(""), 2500); }} />
 
@@ -247,11 +251,20 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
   const [ovr, setOvr] = useState(player.overall ?? computeOverall(statsOf(player), positionOf(player)));
   const [design, setDesign] = useState<string | undefined>(player.design);
   const [confirmDel, setConfirmDel] = useState(false);
+  // Atributos ainda provisórios (nunca salvos nem mexidos): acompanham a posição e o pote.
+  const [statsTouched, setStatsTouched] = useState(!!player.stats);
+  const changePosition = (pos: string) => {
+    setPosition(pos);
+    if (!statsTouched) setStats(defaultStats({ id: player.id, bowl }, pos));
+  };
   const options = pots.includes(player.bowl) ? pots : [...pots, player.bowl].sort((a, b) => a - b);
   const autoOvr = computeOverall(stats, position);
   const labels = statLabels(position);
   const preview: IPlay = { ...player, name: name || "?", photo: photo || PLACEHOLDER_PHOTO, bowl, position, stats, overall: manualOvr ? ovr : undefined, design };
-  const setStat = (k: keyof Stats, v: string) => setStats((s) => ({ ...s, [k]: v === "" ? 1 : clampStat(Number(v)) }));
+  const setStat = (k: keyof Stats, v: string) => {
+    setStatsTouched(true);
+    setStats((s) => ({ ...s, [k]: v === "" ? 1 : clampStat(Number(v)) }));
+  };
   return createPortal(
     <div className="admin ad-admin-portal"><div className="ad-modal" role="dialog" aria-modal="true" aria-labelledby="ad-edit-title" onKeyDown={(e) => e.key === "Escape" && onClose()} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <form className="ad-dialog ad-dialog-wide glass" onSubmit={(e) => {
@@ -273,35 +286,50 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
               <label htmlFor="ed-photo">Link da foto</label>
               <input id="ed-photo" value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://…" type="url" />
             </div>
-            <div className="ad-row2">
-              <div className="ad-field">
-                <label htmlFor="ed-pot">Pote</label>
-                <select id="ed-pot" value={bowl} onChange={(e) => setBowl(Number(e.target.value))}>
-                  {options.map((n) => <option key={n} value={n}>Pote {n}</option>)}
-                </select>
-              </div>
-              <div className="ad-field">
-                <label htmlFor="ed-pos">Posição</label>
-                <select id="ed-pos" value={position} onChange={(e) => setPosition(e.target.value)}>
-                  {POSITIONS.map((p) => <option key={p.code} value={p.code}>{p.code} · {p.name}</option>)}
-                </select>
-              </div>
+            <div className="ad-field">
+              <label htmlFor="ed-pot">Pote</label>
+              <select id="ed-pot" value={bowl} onChange={(e) => {
+                const n = Number(e.target.value);
+                setBowl(n);
+                if (!statsTouched) setStats(defaultStats({ id: player.id, bowl: n }, position));
+              }}>
+                {options.map((n) => <option key={n} value={n}>Pote {n}</option>)}
+              </select>
             </div>
             <div className="ad-field">
-              <label>Design da carta · {design ? DESIGNS.find((x) => x.key === design)?.name : "Automático (um diferente para cada jogador)"}</label>
+              <label id="ed-pos-label">Posição</label>
+              <div className="ad-positions" role="radiogroup" aria-labelledby="ed-pos-label">
+                {POSITIONS.map((p) => (
+                  <button key={p.code} type="button" role="radio" aria-checked={position === p.code}
+                    className={`ad-pos ${p.code === "GOL" ? "gk" : ""} ${position === p.code ? "on" : ""}`}
+                    onClick={() => changePosition(p.code)}>
+                    {p.code === "GOL" && <GloveIcon size={20} />}
+                    <strong>{p.code}</strong>
+                    <span>{p.name}</span>
+                  </button>
+                ))}
+              </div>
+              {position === "GOL" && (
+                <p className="ad-gk-note">
+                  <GloveIcon size={16} /> Goleiro: a carta usa os atributos de goleiro, {GK_TRAITS}, e o geral é calculado com os pesos de goleiro.
+                </p>
+              )}
+            </div>
+            <div className="ad-field">
+              <label>Design da carta · {design ? DESIGNS.find((x) => x.key === design)?.name : "Automático (distribuído entre os jogadores)"}</label>
               <div className="ad-designs" role="radiogroup" aria-label="Design da carta">
                 <button type="button" role="radio" aria-checked={!design} className={`ad-design auto ${!design ? "on" : ""}`} onClick={() => setDesign(undefined)} title="Automático">AUTO</button>
                 {DESIGNS.map((x) => (
                   <button key={x.key} type="button" role="radio" aria-checked={design === x.key} title={x.name}
-                    className={`ad-design pshape-${x.shape} pfx-${x.fx} ${design === x.key ? "on" : ""}`}
-                    style={{ background: x.bg, color: x.ink }} onClick={() => setDesign(x.key)}>
+                    className={`ad-design ${design === x.key ? "on" : ""}`}
+                    style={{ backgroundImage: `url(${x.img})` }} onClick={() => setDesign(x.key)}>
                     <span>{x.name}</span>
                   </button>
                 ))}
               </div>
             </div>
             <fieldset className="ad-stats">
-              <legend>Atributos (1 a 99){!player.stats && <em> · provisórios, gerados pelo pote</em>}</legend>
+              <legend>{position === "GOL" ? "Atributos de goleiro" : "Atributos"} (1 a 99){!statsTouched && <em> · provisórios, gerados pelo pote e pela posição</em>}</legend>
               {STAT_KEYS.map((k) => (
                 <div key={k} className="ad-stat">
                   <label htmlFor={`ed-${k}`}><strong>{labels[k].short}</strong> {labels[k].name}</label>
@@ -346,5 +374,14 @@ function Avatar({ player, big = false }: { player: IPlay; big?: boolean }) {
     <span className={`ad-avatar ${big ? "big" : ""}`} style={{ background: tier.bg, color: tier.ink }}>
       {ok ? <img src={player.photo} alt="" draggable={false} onError={() => setBroken(player.photo)} /> : initials(player.name || "?")}
     </span>
+  );
+}
+
+/** Luva de goleiro (ícone). */
+export function GloveIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M7 21h9v-3.2l3.6-4.6a1.6 1.6 0 0 0-2.5-2L15.5 13V5a1.5 1.5 0 0 0-3 0v5h-.5V3.5a1.5 1.5 0 0 0-3 0V10h-.5V5a1.5 1.5 0 0 0-3 0v6H5V8a1.5 1.5 0 0 0-3 0v6.5c0 2.5 1.8 4.6 5 5V21z" />
+    </svg>
   );
 }

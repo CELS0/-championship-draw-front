@@ -14,9 +14,9 @@
   .show-top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 22px 46px 0; }
   .show-top-right { display: flex; align-items: center; gap: 14px; }
   .show-sponsor-mini { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px;
-    background: rgba(255, 60, 0, 0.12); border: 1px solid rgba(255, 60, 0, 0.45);
-    span { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: #ffd2c2; }
-    img { height: 34px; border-radius: 8px; display: block; } }
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18);
+    > span { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); }
+    .show-chip { display: flex; align-items: center; height: 34px; border-radius: 8px; overflow: hidden; img { height: 34px; display: block; } &.is-pad { padding: 0 10px; img { height: 16px; } } } }
 
   .show-slide { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px 46px; animation: show-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
@@ -50,8 +50,10 @@
   .sl-sponsor { width: 100%; display: flex; align-items: center; justify-content: center; gap: 70px;
     .sl-sponsor-copy { display: flex; flex-direction: column; align-items: flex-start; }
     .sl-sponsor-tile { position: relative; overflow: hidden; line-height: 0; border-radius: 28px; animation: show-pop 0.9s both, show-glow 3.4s ease-in-out infinite;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 24px 70px rgba(255, 60, 0, 0.5), 0 0 120px rgba(255, 60, 0, 0.3);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 24px 70px rgba(var(--glow), 0.5), 0 0 120px rgba(var(--glow), 0.3);
+      height: min(380px, 42vh); display: flex; align-items: center; justify-content: center;
       img { height: min(380px, 42vh); display: block; }
+      &.is-pad { padding: 0 64px; img { height: min(120px, 13vh); } }
       &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 45%, transparent 60%); transform: translateX(-120%); animation: show-shine 3.6s 0.8s ease-in-out infinite; } }
     .sl-sponsor-thanks { font-size: 22px; margin: 26px 0 8px; color: #fff; }
     .sl-notice { font-size: 14px; color: var(--muted); } }
@@ -96,7 +98,7 @@
 @keyframes show-bob { 50% { transform: translateY(-12px) rotate(-1.5deg); } }
 @keyframes show-beam { to { opacity: 0.15; transform: translateX(-6vw) rotate(4deg); } }
 @keyframes show-pulse { 50% { opacity: 0.3; } }
-@keyframes show-glow { 50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.26), 0 26px 80px rgba(255, 60, 0, 0.65), 0 0 150px rgba(255, 60, 0, 0.4); } }
+@keyframes show-glow { 50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.26), 0 26px 80px rgba(var(--glow), 0.65), 0 0 150px rgba(var(--glow), 0.4); } }
 @keyframes show-shine { 0%, 50% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 
 @media (prefers-reduced-motion: reduce) {

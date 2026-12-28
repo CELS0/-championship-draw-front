@@ -36,6 +36,24 @@
 
   .dr-go { margin-top: auto; height: 76px; font-size: 32px; width: 100%; }
 
+  // Espaço do narrador: quadrado que ocupa a sobra da coluna (a câmera entra por cima na transmissão).
+  .dr-narrator-wrap { flex: 1 1 0; min-height: 140px; display: flex; justify-content: center; align-items: center; gap: 12px; &.is-stacked { flex-direction: column; } }
+  .dr-narrator {
+    position: relative; flex-shrink: 0; border-radius: 18px;
+    background: rgba(0, 0, 0, 0.35); border: 1px dashed rgba(255, 255, 255, 0.16);
+    .c { position: absolute; width: 22px; height: 22px; border: 3px solid var(--gold); }
+    .tl { top: -2px; left: -2px; border-right: 0; border-bottom: 0; border-top-left-radius: 18px; }
+    .tr { top: -2px; right: -2px; border-left: 0; border-bottom: 0; border-top-right-radius: 18px; }
+    .bl { bottom: -2px; left: -2px; border-right: 0; border-top: 0; border-bottom-left-radius: 18px; }
+    .br { bottom: -2px; right: -2px; border-left: 0; border-top: 0; border-bottom-right-radius: 18px; }
+  }
+  .dr-narrator-label {
+    position: absolute; left: 0; right: 0; bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none;
+    b { font-size: 12px; letter-spacing: 0.24em; color: rgba(255, 255, 255, 0.45); }
+    b::first-letter { color: #ff1e1e; }
+    small { font-size: 11px; color: rgba(255, 255, 255, 0.3); font-variant-numeric: tabular-nums; }
+  }
+
   .dr-chips {
     display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px;
     button { height: 38px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); color: #d6d8e6; font-weight: 700; font-size: 15px; padding: 0; }
@@ -56,6 +74,30 @@
     &.is-new { animation: dr-drop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
   }
   .dr-slot-pot { width: 24px; font-size: 12px; font-weight: 700; opacity: 0.85; }
+
+  // ---- Modo transmissão: narrador(es) em destaque à esquerda, pote numa barra sobre os times
+  .dr-body.is-cast { gap: 24px; }
+  .dr-cast {
+    width: clamp(340px, 31vw, 600px); flex-shrink: 0; display: flex; padding: 16px; border-radius: 28px;
+    &.is-duo { width: clamp(300px, 26vw, 520px); }
+    .dr-narrator-wrap { flex: 1; min-height: 0; }
+  }
+  .dr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  .dr-potbar {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(230px, 300px); align-items: center; gap: 22px; padding: 16px 20px; border-radius: 24px;
+    .dr-pot-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .dr-pot-number { font-size: 68px; }
+    .dr-pot-list li { padding: 7px 10px; }
+    .dr-avatar { width: 32px; height: 32px; }
+  }
+  .dr-potbar-actions { display: flex; flex-direction: column; gap: 10px;
+    .dr-go { margin-top: 0; height: 56px; font-size: 24px; }
+    .dr-chips button { height: 28px; border-radius: 9px; font-size: 13px; }
+    .dr-pot-label { display: none; } }
+  .dr-body.is-cast .dr-teams { flex: 1; min-height: 0;
+    .dr-team { padding: 12px 10px; gap: 6px; }
+    .dr-team-head h2 { font-size: 18px; }
+    .dr-slot { height: 40px; strong { font-size: 13px; } } }
 
   .dr-overlay {
     position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;

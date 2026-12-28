@@ -7,6 +7,8 @@ import { CardsScreen } from "./screens/CardsScreen";
 import { TeamsScreen } from "./screens/TeamsScreen";
 import { AdminScreen } from "./screens/AdminScreen";
 import { PlayersShow, TeamsShow } from "./screens/Presentation";
+import { MobileApp } from "./mobile/MobileApp";
+import { useIsMobile } from "./lib/useIsMobile";
 
 initPlayers();
 
@@ -28,6 +30,11 @@ export function App() {
   const route = useHashRoute();
   const [rosterVersion, setRosterVersion] = useState(0);
   const draw = useDraw(rosterVersion);
+  const mobile = useIsMobile();
+
+  if (mobile) {
+    return <MobileApp key={route} route={route} draw={draw} onRosterChange={() => setRosterVersion((v) => v + 1)} />;
+  }
 
   let screen;
   switch (route) {
