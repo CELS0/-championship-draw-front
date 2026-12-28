@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { TEAMS } from "../config/tournament";
 import { Draw } from "../lib/useDraw";
+import { useDrawFlow } from "../lib/useDrawFlow";
+import { useBroadcast } from "../lib/broadcast";
 import { displayName, initials, PLACEHOLDER_PHOTO, prefersReducedMotion, tierForPot } from "../lib/cards";
 import { IPlay } from "../services/api";
 import { sound } from "../audio/sound";
@@ -11,21 +13,9 @@ import { PlayerCard } from "../ui/PlayerCard";
 import { Reel } from "./Reel";
 import "./DrawScreen.scss";
 
-type Phase = "idle" | "spinning" | "landed" | "reveal";
-
 export function DrawScreen({ draw }: { draw: Draw }) {
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [current, setCurrent] = useState<{ player: IPlay; team: number } | null>(null);
-  const [candidates, setCandidates] = useState<IPlay[]>([]);
-  const [landing, setLanding] = useState<{ name: string; share: number } | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const timer = useRef<number>();
+  const { phase, current, candidates, landing, confirmReset, label, potDone, start, landed, confirm, reset } = useDrawFlow(draw);
   const confirmBtn = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    sound.preload();
-    return () => clearTimeout(timer.current);
-  }, []);
   useEffect(() => {
     if (phase === "reveal") confirmBtn.current?.focus();
   }, [phase]);
@@ -33,71 +23,100 @@ export function DrawScreen({ draw }: { draw: Draw }) {
   const pot = draw.pot;
   const tier = tierForPot(pot);
   const potPlayers = draw.inPot(pot);
-  const potDone = draw.potDone(pot);
-  const next = draw.nextPot();
 
-  function start() {
-    if (phase !== "idle" || draw.allDone) return;
-    if (potDone) {
-      if (next !== undefined) {
-        draw.setPot(next);
-        sound.whoosh();
-      }
-      return;
-    }
-    if (prefersReducedMotion()) {
-      const result = draw.pick();
-      if (!result) return;
-      setCurrent(result);
-      setPhase("reveal");
-      sound.impact();
-      sound.revealMusic();
-      return;
-    }
-    const remaining = draw.remaining();
-    if (remaining.length === 0) return;
-    setCurrent(null);
-    setLanding(null);
-    setCandidates(remaining);
-    setPhase("spinning");
-  }
-
-  /** A roleta parou: vence a carta com mais área dentro da moldura. */
-  function landed(winner: IPlay, share: number) {
-    const result = draw.take(winner);
-    if (!result) { setPhase("idle"); return; }
-    setCurrent(result);
-    setLanding({ name: displayName(winner.name), share });
-    setPhase("landed");
-    sound.impact();
-    sound.revealMusic();
-    timer.current = window.setTimeout(() => setPhase("reveal"), 1300);
-  }
-
-  function confirm() {
-    if (!current) return;
-    draw.confirm(current.player, current.team);
-    setPhase("idle");
-    sound.endReveal();
-    if (draw.doneCount + 1 >= draw.total) sound.celebrate();
-    else sound.fanfare();
-  }
-
-  function reset() {
-    if (!confirmReset) {
-      setConfirmReset(true);
-      window.setTimeout(() => setConfirmReset(false), 3000);
-      return;
-    }
-    setConfirmReset(false);
-    draw.reset();
-  }
-
-  const label = draw.allDone ? "TIMES FORMADOS" : potDone ? "PRÓXIMO POTE" : "SORTEAR";
+  const broadcast = useBroadcast();
   const team = current ? TEAMS[current.team] : TEAMS[0];
 
+  // Peças do controle do pote (usadas na coluna da esquerda ou na barra do modo transmissão).
+  const potHead = (
+    <div className="dr-pot-head">
+      <div>
+        <div className="dr-pot-label">POTE</div>
+        <div className="dr-pot-number">{pot}</div>
+      </div>
+      <div className="dr-tier" style={{ background: tier.bg, color: tier.ink }}>{tier.label}</div>
+    </div>
+  );
+  const potList = (
+    <ul className="dr-pot-list">
+      {potPlayers.map((p) => {
+        const t = draw.teamOf(p);
+        return (
+          <li key={p.id} className={t !== undefined ? "is-done" : ""}>
+            <Avatar player={p} />
+            <div>
+              <strong>{displayName(p.name)}</strong>
+              <span>{t !== undefined ? `→ ${TEAMS[t].name}` : "Aguardando"}</span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+  const goButton = (
+    <>
+      {draw.allDone ? (
+        <>
+          <a className="cta dr-go" href="#/times">VER TIMES FORMADOS</a>
+          <a className="ghost-btn dr-go" href="#/apresentacao-times">APRESENTAÇÃO DOS TIMES</a>
+        </>
+      ) : (
+        <button className="cta dr-go" onClick={start} disabled={phase !== "idle"}>{label}</button>
+      )}
+    </>
+  );
+  const potChips = (
+    <div>
+      <div className="dr-pot-label" style={{ marginBottom: 8 }}>IR PARA O POTE</div>
+      <div className="dr-chips">
+        {draw.pots.map((n) => (
+          <button
+            key={n}
+            onClick={() => phase === "idle" && draw.setPot(n)}
+            className={`${n === pot ? "is-on" : ""} ${draw.potDone(n) ? "is-full" : ""}`}
+            aria-label={`Pote ${n}`}
+            aria-current={n === pot}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  const teamsGrid = (
+    <section className="dr-teams">
+      {TEAMS.map((tm, ti) => {
+        const highlight = phase === "reveal" && current?.team === ti;
+        return (
+          <div key={tm.code} className="dr-team" style={highlight ? { borderColor: tm.color, boxShadow: `0 0 40px ${tm.color}55` } : undefined}>
+            <div className="dr-team-head">
+              <TeamBadge team={tm} size={38} />
+              <h2>{tm.name}</h2>
+            </div>
+            {draw.pots.map((n) => {
+              const p = draw.inPot(n).find((x) => draw.teamOf(x) === ti);
+              const tr = tierForPot(n);
+              return p ? (
+                <div key={n} className={`dr-slot ${p.id === draw.lastId ? "is-new" : ""}`} style={{ background: tr.bg, color: tr.ink }}>
+                  <span className="dr-slot-pot">P{n}</span>
+                  <Avatar player={p} small />
+                  <strong>{displayName(p.name)}</strong>
+                </div>
+              ) : (
+                <div key={n} className="dr-slot is-empty">
+                  <span className="dr-slot-pot">P{n}</span>
+                  <span>A definir</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+    </section>
+  );
+
   return (
-    <div className="screen draw">
+    <div className={`screen draw ${broadcast.enabled ? "is-cast" : ""}`}>
       <header className="topbar">
         <div className="topbar-left">
           <a className="pill-btn icon-btn" href="#/" aria-label="Voltar para a abertura">
@@ -117,88 +136,35 @@ export function DrawScreen({ draw }: { draw: Draw }) {
         </div>
       </header>
 
-      <div className="dr-body">
-        <aside className="dr-pot glass">
-          <div className="dr-pot-head">
-            <div>
-              <div className="dr-pot-label">POTE</div>
-              <div className="dr-pot-number">{pot}</div>
-            </div>
-            <div className="dr-tier" style={{ background: tier.bg, color: tier.ink }}>{tier.label}</div>
-          </div>
-
-          <ul className="dr-pot-list">
-            {potPlayers.map((p) => {
-              const t = draw.teamOf(p);
-              return (
-                <li key={p.id} className={t !== undefined ? "is-done" : ""}>
-                  <Avatar player={p} />
-                  <div>
-                    <strong>{displayName(p.name)}</strong>
-                    <span>{t !== undefined ? `→ ${TEAMS[t].name}` : "Aguardando"}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          {draw.allDone ? (
-            <>
-              <a className="cta dr-go" href="#/times">VER TIMES FORMADOS</a>
-              <a className="ghost-btn dr-go" href="#/apresentacao-times">APRESENTAÇÃO DOS TIMES</a>
-            </>
-          ) : (
-            <button className="cta dr-go" onClick={start} disabled={phase !== "idle"}>{label}</button>
-          )}
-
-          <div>
-            <div className="dr-pot-label" style={{ marginBottom: 8 }}>IR PARA O POTE</div>
-            <div className="dr-chips">
-              {draw.pots.map((n) => (
-                <button
-                  key={n}
-                  onClick={() => phase === "idle" && draw.setPot(n)}
-                  className={`${n === pot ? "is-on" : ""} ${draw.potDone(n) ? "is-full" : ""}`}
-                  aria-label={`Pote ${n}`}
-                  aria-current={n === pot}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        </aside>
-
-        <section className="dr-teams">
-          {TEAMS.map((tm, ti) => {
-            const highlight = phase === "reveal" && current?.team === ti;
-            return (
-              <div key={tm.code} className="dr-team" style={highlight ? { borderColor: tm.color, boxShadow: `0 0 40px ${tm.color}55` } : undefined}>
-                <div className="dr-team-head">
-                  <TeamBadge team={tm} size={38} />
-                  <h2>{tm.name}</h2>
-                </div>
-                {draw.pots.map((n) => {
-                  const p = draw.inPot(n).find((x) => draw.teamOf(x) === ti);
-                  const tr = tierForPot(n);
-                  return p ? (
-                    <div key={n} className={`dr-slot ${p.id === draw.lastId ? "is-new" : ""}`} style={{ background: tr.bg, color: tr.ink }}>
-                      <span className="dr-slot-pot">P{n}</span>
-                      <Avatar player={p} small />
-                      <strong>{displayName(p.name)}</strong>
-                    </div>
-                  ) : (
-                    <div key={n} className="dr-slot is-empty">
-                      <span className="dr-slot-pot">P{n}</span>
-                      <span>A definir</span>
-                    </div>
-                  );
-                })}
+      {broadcast.enabled ? (
+        // Modo transmissão: a coluna da esquerda é do(s) narrador(es); o pote vira uma barra sobre os times.
+        <div className="dr-body is-cast">
+          <aside className={`dr-cast glass ${broadcast.narrators === 2 ? "is-duo" : ""}`}>
+            <NarratorArea />
+          </aside>
+          <div className="dr-main">
+            <div className="dr-potbar glass">
+              {potHead}
+              {potList}
+              <div className="dr-potbar-actions">
+                {goButton}
+                {potChips}
               </div>
-            );
-          })}
-        </section>
-      </div>
+            </div>
+            {teamsGrid}
+          </div>
+        </div>
+      ) : (
+        <div className="dr-body">
+          <aside className="dr-pot glass">
+            {potHead}
+            {potList}
+            {goButton}
+            {potChips}
+          </aside>
+          {teamsGrid}
+        </div>
+      )}
 
       {phase !== "idle" && (current || phase === "spinning") && (
         <div className="dr-overlay" role="dialog" aria-modal="true" aria-label="Revelação do jogador sorteado">
@@ -237,6 +203,72 @@ function Avatar({ player, small = false }: { player: IPlay; small?: boolean }) {
   return (
     <div className={`dr-avatar ${small ? "small" : ""}`} style={{ background: tier.bg, color: tier.ink }}>
       {ok ? <img src={player.photo} alt="" onError={() => setBroken(true)} /> : initials(player.name)}
+    </div>
+  );
+}
+
+/**
+ * Espaço quadrado reservado para a câmera de cada narrador na transmissão (ex.: OBS),
+ * ligado no admin (Transmissão). Fica vazio; a legenda mostra posição e tamanho na tela
+ * para encaixar a câmera por cima. Com 2 narradores, escolhe lado a lado ou empilhado,
+ * o que der o quadrado maior.
+ */
+function NarratorArea() {
+  const broadcast = useBroadcast();
+  const wrap = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState(0);
+  const [stacked, setStacked] = useState(false);
+  const count = broadcast.narrators;
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const GAP = 12;
+    const read = () => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (count === 1) {
+        setSize(Math.floor(Math.min(w, h)));
+        setStacked(false);
+        return;
+      }
+      const side = Math.min((w - GAP) / 2, h);
+      const stack = Math.min(w, (h - GAP) / 2);
+      setStacked(stack > side);
+      setSize(Math.floor(Math.max(side, stack)));
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [count, broadcast.enabled]);
+  if (!broadcast.enabled) return null;
+  return (
+    <div ref={wrap} className={`dr-narrator-wrap ${stacked ? "is-stacked" : ""}`}>
+      {Array.from({ length: count }, (_, i) => (
+        <NarratorSpot key={i} size={size} label={count === 2 ? `NARRADOR ${i + 1}` : "NARRADOR"} />
+      ))}
+    </div>
+  );
+}
+
+function NarratorSpot({ size, label }: { size: number; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const next = { x: Math.round(r.left), y: Math.round(r.top) };
+    setPos((p) => (p && p.x === next.x && p.y === next.y ? p : next));
+  });
+  if (size <= 0) return null;
+  return (
+    <div ref={ref} className="dr-narrator" style={{ width: size, height: size }} aria-label={`Espaço reservado: ${label.toLowerCase()}`}>
+      <i className="c tl" /><i className="c tr" /><i className="c bl" /><i className="c br" />
+      <span className="dr-narrator-label">
+        <b>● {label}</b>
+        {pos && <small>x {pos.x} · y {pos.y} · {size}×{size} px</small>}
+      </span>
     </div>
   );
 }

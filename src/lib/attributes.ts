@@ -41,6 +41,20 @@ const WEIGHTS: Record<string, Stats> = {
   PIV: { rit: 0.1, fin: 0.3, pas: 0.15, con: 0.15, def: 0.05, fis: 0.25 },
 };
 
+/**
+ * Perfil de cada posição nos atributos provisórios (somado à base do pote).
+ * Goleiro: ELA (rit), MAN (fin), CHU (pas), REF (con), VEL (def), POS (fis).
+ */
+const PROFILES: Record<string, Stats> = {
+  GOL: { rit: 5, fin: 3, pas: -6, con: 7, def: -7, fis: 4 },
+  FIX: { rit: -3, fin: -5, pas: 3, con: -2, def: 8, fis: 4 },
+  ALA: { rit: 0, fin: 0, pas: 0, con: 0, def: 0, fis: 0 },
+  PIV: { rit: -4, fin: 7, pas: 0, con: 0, def: -5, fis: 6 },
+};
+
+/** Características do goleiro (chaves de Stats com o significado de goleiro), para a dica no admin. */
+export const GK_TRAITS = "Elasticidade, Manejo (pegar a bola), Chute/reposição, Reflexos, Velocidade e Posicionamento";
+
 export const clampStat = (n: number) => Math.max(1, Math.min(99, Math.round(n)));
 
 /** Número pseudoaleatório estável (0–1) a partir de um texto. */
@@ -57,11 +71,12 @@ function hash01(text: string): number {
  * Atributos provisórios quando o admin ainda não preencheu: dependem do pote
  * (pote 1 ≈ 86, cai ~3 por pote) e variam de forma estável por jogador.
  */
-export function defaultStats(player: Pick<IPlay, "id" | "bowl">): Stats {
+export function defaultStats(player: Pick<IPlay, "id" | "bowl">, position: string = DEFAULT_POSITION): Stats {
   const base = Math.max(58, 88 - (player.bowl - 1) * 3.2);
+  const profile = PROFILES[position] ?? PROFILES[DEFAULT_POSITION];
   const out = {} as Stats;
   STAT_KEYS.forEach((k) => {
-    out[k] = clampStat(base + (hash01(player.id + k) - 0.5) * 16);
+    out[k] = clampStat(base + profile[k] + (hash01(player.id + k) - 0.5) * 16);
   });
   return out;
 }
@@ -71,8 +86,10 @@ export function positionOf(player: IPlay): string {
 }
 
 export function statsOf(player: IPlay): Stats {
-  return player.stats ?? defaultStats(player);
+  return player.stats ?? defaultStats(player, positionOf(player));
 }
+
+export const isGoalkeeper = (player: IPlay) => positionOf(player) === "GOL";
 
 export function computeOverall(stats: Stats, position: string): number {
   const w = WEIGHTS[position] ?? WEIGHTS[DEFAULT_POSITION];

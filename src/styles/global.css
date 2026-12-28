@@ -29,6 +29,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Celular: a versão mobile (src/mobile) ocupa a tela inteira, sem largura mínima. */
+@media (max-width: 760px) {
+  body { min-width: 0; }
+}
+
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.6; }
 a { color: var(--gold); }

@@ -36,7 +36,7 @@ export function CardsScreen({ players, pots, teamOf }: { players: IPlay[]; pots:
           <h1 className="display cd-title">OS {players.length} JOGADORES</h1>
         </div>
         <div className="cd-legend-note">
-          <strong>{DESIGNS.length} designs</strong>
+          <strong>{DESIGNS.length} modelos</strong>
           <span>Cada jogador com a sua carta · escolha no admin</span>
         </div>
       </div>

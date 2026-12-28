@@ -3,9 +3,12 @@ import { IPlay } from "../services/api";
 import { sound } from "../audio/sound";
 import { PlayerCard } from "../ui/PlayerCard";
 
-const WINDOW = 1200; // largura da janela da roleta
+const WINDOW = 1200; // largura da janela da roleta (horizontal)
 const STEP = 214; // largura da carta (190) + espaço (24)
 const HALF = 95;
+// Vertical (celular): altura da carta (268) + espaço (22); a altura da janela é medida na tela.
+const STEP_V = 290;
+const HALF_V = 134;
 const FIRST = 2; // carta centralizada no início
 const CARDS = 56; // cartas na fita
 const LAND_FROM = 34; // a parada é sorteada a partir desta carta
@@ -15,6 +18,8 @@ type Props = {
   landed: boolean;
   /** Chamado quando a roleta para: o jogador com mais área na moldura e essa área em %. */
   onLanded: (winner: IPlay, share: number) => void;
+  /** Celular em pé: as cartas passam de cima para baixo. */
+  vertical?: boolean;
 };
 
 /** Número aleatório em [0, 1) do gerador criptográfico do navegador. */
@@ -87,7 +92,7 @@ function buildPath(start: number, end: number): Path {
  * ao longo de uma volta inteira de cartas (todos com a mesma chance) e, ao parar,
  * vence a carta com mais área dentro da moldura. Depois ela encaixa no centro.
  */
-export function Reel({ candidates, landed, onLanded }: Props) {
+export function Reel({ candidates, landed, onLanded, vertical = false }: Props) {
   const seq = useMemo(() => {
     const order = shuffle(candidates);
     return Array.from({ length: CARDS }, (_, i) => order[i % order.length]);
@@ -95,10 +100,14 @@ export function Reel({ candidates, landed, onLanded }: Props) {
 
   const strip = useRef<HTMLDivElement>(null);
   const frameEl = useRef<HTMLDivElement>(null);
-  const xAt = (k: number) => WINDOW / 2 - (k * STEP + HALF);
+  const windowEl = useRef<HTMLDivElement>(null);
+  const win = useRef(vertical ? 600 : WINDOW);
+  const xAt = (k: number) => (vertical ? win.current / 2 - (k * STEP_V + HALF_V) : WINDOW / 2 - (k * STEP + HALF));
+  const move = (px: number) => (vertical ? `translateY(${px}px)` : `translateX(${px}px)`);
 
   useEffect(() => {
     // Parada uniforme numa volta inteira: cada jogador ocupa exatamente 1 carta de largura dela.
+    if (vertical && windowEl.current) win.current = windowEl.current.clientHeight;
     const end = LAND_FROM - 0.5 + random() * candidates.length;
     const path = buildPath(FIRST, end);
     const total = path.total;
@@ -115,7 +124,7 @@ export function Reel({ candidates, landed, onLanded }: Props) {
     const paint = (pos: number, now: number) => {
       const el = strip.current;
       if (!el) return;
-      el.style.transform = `translateX(${xAt(pos)}px)`;
+      el.style.transform = move(xAt(pos));
       // Borrão de movimento proporcional à velocidade (cartas por segundo).
       const speed = Math.abs(pos - lastPos) / Math.max(1, now - lastTime) * 1000;
       el.style.filter = speed > 3 ? `blur(${Math.min(5, (speed - 3) * 0.35).toFixed(2)}px)` : "none";
@@ -188,9 +197,9 @@ export function Reel({ candidates, landed, onLanded }: Props) {
   }, []);
 
   return (
-    <div className="reel" aria-hidden="true">
-      <div className="reel-window">
-        <div ref={strip} className="reel-strip" style={{ transform: `translateX(${xAt(FIRST)}px)` }}>
+    <div className={`reel ${vertical ? "is-vertical" : ""}`} aria-hidden="true">
+      <div ref={windowEl} className="reel-window">
+        <div ref={strip} className="reel-strip" style={{ transform: move(xAt(FIRST)) }}>
           {seq.map((p, i) => (
             <PlayerCard key={i} player={p} size="reel" />
           ))}

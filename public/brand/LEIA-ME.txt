@@ -2,4 +2,5 @@ Logos da marca do torneio
 
 - logo.png / logo.webp / logo-fade.webp / icon.png: logo do torneio (gerada a partir da captura na raiz do projeto).
 - patrocinador.png: imagem do patrocinador (images.png da raiz, inteira, ampliada 2x).
+- patrocinador2.png / patrocinador2.webp: Fatal Model (fatal-model.webp da raiz, reconstruída 4x com fundo transparente e cor #DB5457).
 - mascote.png / mascote.webp: mascote (Tigrinho.webp da raiz, ampliado 2x, fundo transparente).

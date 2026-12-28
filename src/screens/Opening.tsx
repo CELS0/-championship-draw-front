@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { DRAW_DATE, DRAW_INFO, SPONSOR, TEAMS } from "../config/tournament";
+import { DRAW_DATE, DRAW_INFO, Sponsor as SponsorInfo, SPONSORS, TEAMS } from "../config/tournament";
 import { useCountdown } from "../lib/useCountdown";
 import { sound } from "../audio/sound";
 import { Logo } from "../ui/Logo";
@@ -126,29 +126,38 @@ function Star({ className, color, size }: { className: string; color: string; si
   );
 }
 
-/** Patrocinador em destaque: cartão grande (padrão) ou selo pequeno do topo (compact). */
-function Sponsor({ compact = false }: { compact?: boolean }) {
+/** Logo de um patrocinador dentro do seu quadro (cor da marca), com o nome em texto se a imagem faltar. */
+function SponsorTile({ sponsor, className }: { sponsor: SponsorInfo; className: string }) {
   const [broken, setBroken] = useState(false);
-  const brand = !broken ? (
-    <img className="op-sponsor-logo" src={SPONSOR.logo} alt={SPONSOR.name} onError={() => setBroken(true)} />
-  ) : (
-    <strong className="op-sponsor-logo op-sponsor-text">{SPONSOR.name}</strong>
+  return (
+    <div className={`${className} ${sponsor.pad ? "is-pad" : ""}`} style={{ background: sponsor.tile, ["--glow" as string]: sponsor.glow }}>
+      {!broken ? (
+        <img src={sponsor.logo} alt={sponsor.name} onError={() => setBroken(true)} />
+      ) : (
+        <strong className="op-sponsor-text">{sponsor.name}</strong>
+      )}
+    </div>
   );
+}
+
+/** Patrocinadores em destaque: quadros grandes (padrão) ou selo pequeno do topo (compact). */
+function Sponsor({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
       <div className="op-sponsor-mini">
         <span>OFERECIMENTO</span>
-        {brand}
+        {SPONSORS.map((sp) => <SponsorTile key={sp.name} sponsor={sp} className="op-sponsor-chip" />)}
       </div>
     );
   }
+  const notices = SPONSORS.filter((sp) => sp.notice);
   return (
     <div className="op-sponsor">
-      <div className="op-sponsor-tag">PATROCINADOR OFICIAL</div>
+      <div className="op-sponsor-tag">{SPONSORS.length > 1 ? "PATROCINADORES OFICIAIS" : "PATROCINADOR OFICIAL"}</div>
       <div className="op-sponsor-row">
-        <div className="op-sponsor-tile">{brand}</div>
-        <span className="op-sponsor-notice">{SPONSOR.notice}</span>
+        {SPONSORS.map((sp) => <SponsorTile key={sp.name} sponsor={sp} className="op-sponsor-tile" />)}
       </div>
+      {notices.map((sp) => <span key={sp.name} className="op-sponsor-notice">{sp.name}: {sp.notice}</span>)}
     </div>
   );
 }
