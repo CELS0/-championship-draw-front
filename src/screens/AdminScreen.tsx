@@ -1,0 +1,350 @@
+import { createPortal } from "react-dom";
+import { FormEvent, useState } from "react";
+import { TEAMS } from "../config/tournament";
+import { addPlayer, editPlayer, getPlayers, IPlay, removePlayer, restoreDefaultRoster, Stats, swapPlayers } from "../services/api";
+import { clampStat, computeOverall, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
+import { PlayerCard } from "../ui/PlayerCard";
+import { DESIGNS } from "../lib/designs";
+import { displayName, initials, PLACEHOLDER_PHOTO, tierForPot } from "../lib/cards";
+import { Logo } from "../ui/Logo";
+import { TeamsSettings } from "./TeamsSettings";
+import { AudioSettings } from "./AudioSettings";
+import "./AdminScreen.scss";
+
+// Atenção: senha no front-end não é segurança de verdade (qualquer um pode ler o código
+// publicado). Serve só para esconder a área admin de quem assiste ao sorteio.
+const ADMIN_PASSWORD = "120768";
+const SESSION_KEY = "franca-admin";
+
+export function AdminScreen({ onRosterChange }: { onRosterChange: () => void }) {
+  const [authed, setAuthed] = useState(() => sessionStorage.getItem(SESSION_KEY) === "1");
+  if (!authed) return <Login onOk={() => { sessionStorage.setItem(SESSION_KEY, "1"); setAuthed(true); }} />;
+  return <Admin onRosterChange={onRosterChange} onLogout={() => { sessionStorage.removeItem(SESSION_KEY); setAuthed(false); }} />;
+}
+
+function Login({ onOk }: { onOk: () => void }) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState(false);
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (value === ADMIN_PASSWORD) onOk();
+    else { setError(true); setValue(""); }
+  }
+  return (
+    <div className="screen admin admin-login">
+      <header className="topbar">
+        <a className="pill-btn" href="#/">← Voltar</a>
+      </header>
+      <form className="ad-login glass" onSubmit={submit}>
+        <Logo />
+        <h1 className="display">ÁREA ADMIN</h1>
+        <label htmlFor="ad-pass">Senha</label>
+        <input id="ad-pass" type="password" inputMode="numeric" autoFocus value={value} onChange={(e) => { setValue(e.target.value); setError(false); }} aria-invalid={error} aria-describedby={error ? "ad-pass-err" : undefined} />
+        {error && <p id="ad-pass-err" className="ad-error" role="alert">Senha incorreta.</p>}
+        <button className="cta" type="submit">ENTRAR</button>
+      </form>
+    </div>
+  );
+}
+
+function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLogout: () => void }) {
+  const [players, setPlayers] = useState<IPlay[]>(() => [...getPlayers()]);
+  const [editing, setEditing] = useState<IPlay | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const [confirmRestore, setConfirmRestore] = useState(false);
+  const [toast, setToast] = useState("");
+
+  const pots = Array.from(new Set(players.map((p) => p.bowl))).filter((n) => n > 0).sort((a, b) => a - b);
+  const newPot = (pots[pots.length - 1] ?? 0) + 1;
+  const columns = [...pots, newPot];
+  const badPots = pots.filter((n) => players.filter((p) => p.bowl === n).length !== TEAMS.length);
+
+  function refresh(message?: string) {
+    setPlayers([...getPlayers()]);
+    onRosterChange();
+    if (message) { setToast(message); window.setTimeout(() => setToast(""), 2500); }
+  }
+
+  function swapWith(target: IPlay) {
+    setOverId(null);
+    if (!dragId) return;
+    const p = players.find((x) => x.id === dragId);
+    setDragId(null);
+    if (!p || p.id === target.id) return;
+    if (p.bowl === target.bowl) return;
+    const message = `Trocados: ${displayName(p.name)} → Pote ${target.bowl} · ${displayName(target.name)} → Pote ${p.bowl}`;
+    swapPlayers(p.id, target.id);
+    refresh(message);
+  }
+
+  const dragged = players.find((x) => x.id === dragId);
+
+  return (
+    <div className="screen admin">
+      <header className="topbar">
+        <div className="topbar-left">
+          <a className="pill-btn icon-btn" href="#/" aria-label="Voltar para a abertura">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </a>
+          <Logo />
+          <div className="eyebrow" style={{ marginLeft: 8 }}>ÁREA ADMIN</div>
+        </div>
+        <div className="topbar-right">
+          <a className="pill-btn" href="#/sorteio">Ir para o sorteio</a>
+          <button className="pill-btn" onClick={onLogout}>Sair</button>
+        </div>
+      </header>
+
+      <div className="ad-head">
+        <div>
+          <h1 className="display ad-title">JOGADORES E POTES</h1>
+          <p className="ad-sub">{players.length} jogadores em {pots.length} potes. Arraste um jogador para cima de outro, de outro pote, para trocar os dois de lugar. Clique num jogador para editar.</p>
+        </div>
+        <AddForm pots={columns} onAdd={(name, photo, pot) => { addPlayer(name, photo, pot); refresh(`${displayName(name)} adicionado ao Pote ${pot}`); }} />
+      </div>
+
+      {badPots.length > 0 && (
+        <div className="ad-warn" role="status">
+          Cada pote precisa ter exatamente {TEAMS.length} jogadores (um por time). Confira: {badPots.map((n) => `Pote ${n}`).join(", ")}.
+        </div>
+      )}
+
+      <div className="ad-board">
+        {pots.map((n) => {
+          const list = players.filter((p) => p.bowl === n);
+          const ok = list.length === TEAMS.length;
+          const tier = tierForPot(n);
+          return (
+            <section
+              key={n}
+              className="ad-col"
+              aria-label={`Pote ${n}`}
+            >
+              <div className="ad-col-head">
+                <div className="ad-col-title">
+                  <span className="ad-col-chip" style={{ background: tier.bg }} />
+                  {`POTE ${n}`}
+                </div>
+                <span className={`ad-count ${ok ? "ok" : "bad"}`}>{list.length}/{TEAMS.length}</span>
+              </div>
+              {list.map((p) => (
+                <button
+                  key={p.id}
+                  className={`ad-player ${dragId === p.id ? "is-dragging" : ""} ${overId === p.id ? "is-target" : ""}`}
+                  draggable
+                  onDragStart={(e) => { setDragId(p.id); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", p.id); }}
+                  onDragEnd={() => { setDragId(null); setOverId(null); }}
+                  onDragOver={(e) => {
+                    if (!dragged || dragged.bowl === p.bowl) return; // mesmo pote: deixa a coluna tratar
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.dataTransfer.dropEffect = "move";
+                    if (overId !== p.id) setOverId(p.id);
+                  }}
+                  onDragLeave={() => { if (overId === p.id) setOverId(null); }}
+                  onDrop={(e) => {
+                    if (!dragged || dragged.bowl === p.bowl) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    swapWith(p);
+                  }}
+                  onClick={() => setEditing(p)}
+                  aria-label={`Editar ${displayName(p.name)}, pote ${p.bowl}`}
+                >
+                  <Avatar player={p} />
+                  <span>{displayName(p.name)}</span>
+                  {overId === p.id && <em className="ad-swap">TROCAR</em>}
+                  <svg className="ad-grip" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="6" r="2" /><circle cx="16" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="8" cy="18" r="2" /><circle cx="16" cy="18" r="2" /></svg>
+                </button>
+              ))}
+              
+            </section>
+          );
+        })}
+      </div>
+
+      <AudioSettings />
+
+      <TeamsSettings onChange={(m) => { setToast(m); window.setTimeout(() => setToast(""), 2500); }} />
+
+      <footer className="ad-foot">
+        <p>As alterações ficam salvas neste navegador e valem para o sorteio deste computador. Mudar o elenco reinicia o sorteio.</p>
+        <button
+          className="pill-btn danger"
+          onClick={() => {
+            if (!confirmRestore) { setConfirmRestore(true); window.setTimeout(() => setConfirmRestore(false), 3000); return; }
+            setConfirmRestore(false);
+            restoreDefaultRoster();
+            refresh("Elenco original restaurado");
+          }}
+        >
+          {confirmRestore ? "Clique de novo para confirmar" : "Restaurar elenco original"}
+        </button>
+      </footer>
+
+      {editing && (
+        <EditDialog
+          player={editing}
+          pots={columns}
+          onClose={() => setEditing(null)}
+          onSave={(changes) => { editPlayer(editing.id, changes); setEditing(null); refresh("Jogador atualizado"); }}
+          onRemove={() => { removePlayer(editing.id); setEditing(null); refresh(`${displayName(editing.name)} removido`); }}
+        />
+      )}
+
+      {toast && <div className="ad-toast" role="status">{toast}</div>}
+    </div>
+  );
+}
+
+function AddForm({ pots, onAdd }: { pots: number[]; onAdd: (name: string, photo: string, pot: number) => void }) {
+  const [name, setName] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [pot, setPot] = useState(pots[0] ?? 1);
+  return (
+    <form
+      className="ad-add glass"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name.trim()) return;
+        onAdd(name.trim().toUpperCase(), photo.trim(), pot);
+        setName("");
+        setPhoto("");
+      }}
+    >
+      <div className="ad-field">
+        <label htmlFor="add-name">Nome</label>
+        <input id="add-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: JOÃO" required />
+      </div>
+      <div className="ad-field wide">
+        <label htmlFor="add-photo">Link da foto (opcional)</label>
+        <input id="add-photo" value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://…" type="url" />
+      </div>
+      <div className="ad-field">
+        <label htmlFor="add-pot">Pote</label>
+        <select id="add-pot" value={pot} onChange={(e) => setPot(Number(e.target.value))}>
+          {pots.map((n) => <option key={n} value={n}>Pote {n}</option>)}
+        </select>
+      </div>
+      <button className="cta ad-add-btn" type="submit">ADICIONAR</button>
+    </form>
+  );
+}
+
+type EditChanges = { name: string; photo: string; bowl: number; position: string; stats: Stats; overall: number | undefined; design: string | undefined };
+
+function EditDialog({ player, pots, onClose, onSave, onRemove }: {
+  player: IPlay; pots: number[]; onClose: () => void;
+  onSave: (c: EditChanges) => void; onRemove: () => void;
+}) {
+  const [name, setName] = useState(displayName(player.name));
+  const [photo, setPhoto] = useState(player.photo === PLACEHOLDER_PHOTO ? "" : player.photo);
+  const [bowl, setBowl] = useState(player.bowl);
+  const [position, setPosition] = useState(positionOf(player));
+  const [stats, setStats] = useState<Stats>(statsOf(player));
+  const [manualOvr, setManualOvr] = useState(player.overall !== undefined);
+  const [ovr, setOvr] = useState(player.overall ?? computeOverall(statsOf(player), positionOf(player)));
+  const [design, setDesign] = useState<string | undefined>(player.design);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const options = pots.includes(player.bowl) ? pots : [...pots, player.bowl].sort((a, b) => a - b);
+  const autoOvr = computeOverall(stats, position);
+  const labels = statLabels(position);
+  const preview: IPlay = { ...player, name: name || "?", photo: photo || PLACEHOLDER_PHOTO, bowl, position, stats, overall: manualOvr ? ovr : undefined, design };
+  const setStat = (k: keyof Stats, v: string) => setStats((s) => ({ ...s, [k]: v === "" ? 1 : clampStat(Number(v)) }));
+  return createPortal(
+    <div className="admin ad-admin-portal"><div className="ad-modal" role="dialog" aria-modal="true" aria-labelledby="ad-edit-title" onKeyDown={(e) => e.key === "Escape" && onClose()} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <form className="ad-dialog ad-dialog-wide glass" onSubmit={(e) => {
+        e.preventDefault();
+        if (name.trim()) onSave({ name: name.trim().toUpperCase(), photo: photo.trim() || PLACEHOLDER_PHOTO, bowl, position, stats, overall: manualOvr ? clampStat(ovr) : undefined, design });
+      }}>
+        <div className="ad-edit-layout">
+          <div className="ad-edit-preview">
+            <PlayerCard player={preview} size="reel" />
+            <span>Prévia da carta</span>
+          </div>
+          <div className="ad-edit-fields">
+            <h2 id="ad-edit-title" className="display">EDITAR JOGADOR</h2>
+            <div className="ad-field">
+              <label htmlFor="ed-name">Nome</label>
+              <input id="ed-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
+            </div>
+            <div className="ad-field">
+              <label htmlFor="ed-photo">Link da foto</label>
+              <input id="ed-photo" value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://…" type="url" />
+            </div>
+            <div className="ad-row2">
+              <div className="ad-field">
+                <label htmlFor="ed-pot">Pote</label>
+                <select id="ed-pot" value={bowl} onChange={(e) => setBowl(Number(e.target.value))}>
+                  {options.map((n) => <option key={n} value={n}>Pote {n}</option>)}
+                </select>
+              </div>
+              <div className="ad-field">
+                <label htmlFor="ed-pos">Posição</label>
+                <select id="ed-pos" value={position} onChange={(e) => setPosition(e.target.value)}>
+                  {POSITIONS.map((p) => <option key={p.code} value={p.code}>{p.code} · {p.name}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="ad-field">
+              <label>Design da carta · {design ? DESIGNS.find((x) => x.key === design)?.name : "Automático (um diferente para cada jogador)"}</label>
+              <div className="ad-designs" role="radiogroup" aria-label="Design da carta">
+                <button type="button" role="radio" aria-checked={!design} className={`ad-design auto ${!design ? "on" : ""}`} onClick={() => setDesign(undefined)} title="Automático">AUTO</button>
+                {DESIGNS.map((x) => (
+                  <button key={x.key} type="button" role="radio" aria-checked={design === x.key} title={x.name}
+                    className={`ad-design pshape-${x.shape} pfx-${x.fx} ${design === x.key ? "on" : ""}`}
+                    style={{ background: x.bg, color: x.ink }} onClick={() => setDesign(x.key)}>
+                    <span>{x.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <fieldset className="ad-stats">
+              <legend>Atributos (1 a 99){!player.stats && <em> · provisórios, gerados pelo pote</em>}</legend>
+              {STAT_KEYS.map((k) => (
+                <div key={k} className="ad-stat">
+                  <label htmlFor={`ed-${k}`}><strong>{labels[k].short}</strong> {labels[k].name}</label>
+                  <input type="range" min={1} max={99} value={stats[k]} onChange={(e) => setStat(k, e.target.value)} aria-label={labels[k].name} />
+                  <input id={`ed-${k}`} type="number" min={1} max={99} value={stats[k]} onChange={(e) => setStat(k, e.target.value)} />
+                </div>
+              ))}
+            </fieldset>
+            <div className="ad-ovr">
+              <label className="ad-check">
+                <input type="checkbox" checked={manualOvr} onChange={(e) => { setManualOvr(e.target.checked); if (e.target.checked) setOvr(autoOvr); }} />
+                Definir o geral manualmente
+              </label>
+              {manualOvr ? (
+                <input type="number" min={1} max={99} value={ovr} onChange={(e) => setOvr(clampStat(Number(e.target.value) || 1))} aria-label="Geral" />
+              ) : (
+                <span>Geral calculado: <strong>{autoOvr}</strong> (pelos atributos e pela posição)</span>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="ad-dialog-actions">
+          <button type="button" className="pill-btn danger" onClick={() => (confirmDel ? onRemove() : setConfirmDel(true))}>
+            {confirmDel ? "Confirmar remoção" : "Remover jogador"}
+          </button>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button type="button" className="pill-btn" onClick={onClose}>Cancelar</button>
+            <button type="submit" className="pill-btn ad-save">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div></div>,
+    document.body,
+  );
+}
+
+function Avatar({ player, big = false }: { player: IPlay; big?: boolean }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const tier = tierForPot(player.bowl);
+  const ok = player.photo && player.photo !== PLACEHOLDER_PHOTO && broken !== player.photo;
+  return (
+    <span className={`ad-avatar ${big ? "big" : ""}`} style={{ background: tier.bg, color: tier.ink }}>
+      {ok ? <img src={player.photo} alt="" draggable={false} onError={() => setBroken(player.photo)} /> : initials(player.name || "?")}
+    </span>
+  );
+}

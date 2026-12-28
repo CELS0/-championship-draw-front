@@ -1,0 +1,9 @@
+Coloque aqui as logos dos times (PNG com fundo transparente fica melhor):
+
+  andarilhos.png  -> Andarilhos do Sertão
+  paysandu.png    -> Paysandu
+  bragantino.png  -> Bragantino
+  tolima.png      -> Tolima
+
+Para usar outro nome de arquivo ou outro formato (.svg, .webp), mude o campo "logo"
+do time em src/config/tournament.ts. Sem arquivo, aparece o escudo com a sigla.

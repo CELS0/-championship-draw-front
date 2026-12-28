@@ -1,0 +1,249 @@
+// Carta no estilo FUT. Tudo é medido em "em": o tamanho da carta vem do font-size de cada variação.
+// Carta base: 19em × 26.8em.
+
+.pcard {
+  --pshape: var(--card);
+  --fx: none;
+  --rim: 0.38em; // espessura do contorno metálico
+  position: relative;
+  flex-shrink: 0;
+  font-family: var(--display);
+  line-height: 1;
+  // sombra projetada (fica fora do recorte, por isso a carta em si não é recortada)
+  filter: drop-shadow(0 0.5em 0.8em rgba(0, 0, 0, 0.45)) drop-shadow(0 0.1em 0.15em rgba(0, 0, 0, 0.35));
+
+  > * { position: absolute; }
+
+  // contorno metálico: a cor de destaque do design com reflexos claros e escuros
+  .pcard-edge {
+    inset: 0;
+    clip-path: var(--pshape);
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 22%, rgba(0, 0, 0, 0.45) 45%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.75) 80%, rgba(0, 0, 0, 0.35) 100%),
+      var(--accent);
+  }
+
+  // corpo da carta: brilho do topo, faixa de película, textura, escurecimento nas bordas e o fundo do design
+  .pcard-body {
+    inset: var(--rim);
+    clip-path: var(--pshape);
+    background:
+      radial-gradient(120% 55% at 30% 0%, rgba(255, 255, 255, 0.3), transparent 60%),
+      linear-gradient(118deg, transparent 38%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 255, 255, 0.04) 52%, transparent 58%),
+      var(--fx),
+      radial-gradient(140% 95% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.28) 100%),
+      var(--bg);
+  }
+
+  // moldura dupla por dentro, acompanhando o recorte
+  .pcard-frame {
+    inset: calc(var(--rim) + 0.4em);
+    clip-path: var(--pshape);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.65), transparent 40%, rgba(255, 255, 255, 0.35) 70%, transparent), var(--accent);
+    opacity: 0.75;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    padding: 0.13em;
+    pointer-events: none;
+    &.inner { inset: calc(var(--rim) + 0.75em); padding: 0.06em; opacity: 0.4; }
+  }
+
+  .pcard-shine {
+    inset: var(--rim);
+    clip-path: var(--pshape);
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+    background-size: 200% 100%;
+    animation: pcard-shine 2.4s linear infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  // relevo nos números e no nome
+  .pcard-ovr, .pcard-name span, .pcard-stat strong { text-shadow: 0 0.04em 0 rgba(255, 255, 255, 0.18), 0 0.06em 0.12em rgba(0, 0, 0, 0.35); }
+
+  .pcard-photo {
+    position: absolute;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+  }
+
+  .pcard-name {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.pcard-reel,
+.pcard-lg {
+  width: 19em;
+  height: 26.8em;
+
+  .pcard-side {
+    position: absolute;
+    top: 2.3em;
+    left: 1.5em;
+    width: 4.6em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    .pcard-ovr { font-size: 4.4em; font-weight: 800; letter-spacing: -0.02em; line-height: 0.82; }
+    .pcard-pos { font-size: 1.75em; font-weight: 700; margin-top: 0.12em; letter-spacing: 0.02em; }
+    .pcard-sep { width: 2.6em; height: 0.1em; margin: 0.6em 0 0.5em; background: var(--accent, currentColor); opacity: 0.8; }
+    .pcard-club { display: flex; width: 2.6em; height: 2.9em; align-items: center; justify-content: center; filter: drop-shadow(0 0.15em 0.25em rgba(0, 0, 0, 0.35)); svg { width: 100%; height: 100%; } img, div { width: 2.6em !important; height: 2.9em !important; } div { font-size: 0.95em !important; } }
+  }
+
+  // foto grande à direita, sumindo na base como o recorte do FUT
+  .pcard-photo {
+    top: 1.4em;
+    right: 0.9em;
+    width: 12.4em;
+    height: 12.6em;
+    background: rgba(0, 0, 0, 0.08);
+    // a foto se funde no fundo pela base e pela esquerda, como o recorte das cartas oficiais
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%), linear-gradient(to right, transparent 0, #000 22%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%), linear-gradient(to right, transparent 0, #000 22%);
+    mask-composite: intersect;
+    span { font-size: 5em; opacity: 0.75; }
+  }
+
+  // posição em "em" da carta no contêiner; tamanho do texto no span
+  .pcard-name {
+    top: 13.6em;
+    padding: 0 1.2em;
+    span { display: block; font-size: 2.5em; overflow: hidden; text-overflow: ellipsis; }
+    &.long span { font-size: 2.05em; }
+    &.xlong span { font-size: 1.65em; }
+    &::after {
+      content: "";
+      display: block;
+      width: 70%;
+      height: 0.1em;
+      margin: 0.35em auto 0;
+      background: var(--accent, currentColor);
+      opacity: 0.8;
+    }
+  }
+
+  .pcard-stats {
+    position: absolute;
+    top: 17.4em;
+    left: 2.1em;
+    right: 2.1em;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    .pcard-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28em;
+      padding: 0 0.7em;
+      position: relative;
+      &:first-child::after {
+        content: "";
+        position: absolute;
+        top: 0.1em;
+        bottom: 0.1em;
+        right: 0;
+        width: 0.1em;
+        background: var(--accent, currentColor);
+        opacity: 0.8;
+      }
+    }
+    .pcard-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35em;
+      strong { font-size: 1.75em; font-weight: 800; min-width: 1.15em; text-align: right; }
+      span { font-size: 1.4em; font-weight: 500; letter-spacing: 0.02em; }
+    }
+  }
+
+  .pcard-tier {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 23.5em;
+    text-align: center;
+    opacity: 0.75;
+    span { font-family: Roboto, sans-serif; font-size: 0.74em; font-weight: 700; letter-spacing: 0.22em; }
+  }
+}
+
+.pcard-reel { font-size: 10px; } // 190 × 268 px
+.pcard-lg { font-size: 15.26px; } // 290 × 409 px
+
+// Miniatura da grade de cartas: geral + posição, foto e nome.
+.pcard-mini {
+  width: 100%;
+  height: 132px;
+  --rim: 2.5px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+  .pcard-frame { display: none; }
+  .pcard-mini-ovr {
+    position: absolute;
+    top: 14px;
+    left: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    strong { font-size: 24px; font-weight: 800; line-height: 0.9; }
+    span { font-size: 11px; font-weight: 700; }
+    .pcard-club { display: flex; width: 16px; height: 18px; margin-top: 4px; svg, img, div { width: 16px !important; height: 18px !important; } div { font-size: 6px !important; } }
+  }
+  .pcard-photo {
+    top: 12px;
+    left: 50%;
+    transform: translateX(-38%);
+    width: 62px;
+    height: 62px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.15);
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    span { font-size: 22px; }
+  }
+  .pcard-name { top: 82px; font-size: 14px; padding: 0 8px; span { display: block; overflow: hidden; text-overflow: ellipsis; } &.long, &.xlong { font-size: 12px; } }
+}
+
+// Recortes
+.pshape-classic { --pshape: polygon(0 6%, 10% 0, 90% 0, 100% 6%, 100% 88%, 50% 100%, 0 88%); }
+.pshape-crown { --pshape: polygon(0 5%, 22% 5%, 32% 0, 68% 0, 78% 5%, 100% 5%, 100% 89%, 50% 100%, 0 89%); }
+.pshape-flat { --pshape: polygon(0 4%, 4% 0, 96% 0, 100% 4%, 100% 92%, 84% 100%, 16% 100%, 0 92%); }
+.pshape-hex { --pshape: polygon(14% 0, 86% 0, 100% 9%, 100% 87%, 50% 100%, 0 87%, 0 9%); }
+
+// Texturas
+.pfx-stripes { --fx: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0 0.25em, transparent 0.25em 0.9em); }
+.pfx-rays { --fx: repeating-conic-gradient(from 0deg at 50% 32%, rgba(255, 255, 255, 0.13) 0 6deg, transparent 6deg 14deg); }
+.pfx-dots { --fx: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0 0.12em, transparent 0.14em) 0 0 / 0.9em 0.9em; }
+.pfx-grid {
+  --fx: linear-gradient(rgba(255, 255, 255, 0.09) 0.07em, transparent 0.07em) 0 0 / 1.2em 1.2em,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0.07em, transparent 0.07em) 0 0 / 1.2em 1.2em;
+}
+.pfx-waves { --fx: repeating-radial-gradient(circle at 50% 115%, rgba(255, 255, 255, 0.1) 0 0.3em, transparent 0.3em 1.1em); }
+.pfx-cross {
+  --fx: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 0.15em, transparent 0.15em 0.8em),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0 0.15em, transparent 0.15em 0.8em);
+}
+.pfx-glitter {
+  --fx: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 0.06em, transparent 0.09em) 0 0 / 1.7em 1.9em,
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 0.05em, transparent 0.08em) 0.6em 0.9em / 2.3em 2.1em,
+    radial-gradient(circle, rgba(255, 255, 255, 0.35) 0 0.1em, transparent 0.13em) 1.1em 0.3em / 3.1em 2.7em;
+}
+.pfx-tiger { --fx: repeating-linear-gradient(115deg, transparent 0 1.4em, rgba(20, 8, 0, 0.6) 1.4em 1.85em, transparent 1.85em 3.3em); }
+.pfx-lines { --fx: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 0.08em, transparent 0.08em 0.5em); }
+
+@keyframes pcard-shine { from { background-position: -200% 0; } to { background-position: 200% 0; } }

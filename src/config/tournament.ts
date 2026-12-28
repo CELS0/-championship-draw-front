@@ -1,0 +1,86 @@
+// Dados do evento. Edite aqui a cada edição.
+
+/** Data e hora do torneio (contagem regressiva da abertura). Horário de Brasília. */
+export const DRAW_DATE = new Date("2027-01-02T08:00:00-03:00");
+
+/** Texto exibido abaixo da contagem. */
+export const DRAW_INFO = "Sábado, 2 de janeiro de 2027 · 8h";
+
+export type Team = {
+  code: string;
+  name: string;
+  color: string;
+  ink: string;
+  /** Logo do time. Coloque o arquivo em public/logos/ (PNG com fundo transparente fica melhor).
+   *  Se o arquivo não existir, aparece o escudo com a sigla. */
+  logo?: string;
+};
+
+/** Times padrão. Ordem importa: em cada pote, o 1º sorteado vai para o time 0, o 2º para o time 1… */
+const DEFAULT_TEAMS: Team[] = [
+  { code: "AS", logo: "/logos/andarilhos.png", name: "Andarilhos do Sertão", color: "#FFCD1E", ink: "#141414" },
+  { code: "PAY", logo: "/logos/paysandu.png", name: "Paysandu", color: "#3BA4FF", ink: "#04162B" },
+  { code: "BRA", logo: "/logos/bragantino.png", name: "Bragantino", color: "#F2F2F5", ink: "#B0101C" },
+  { code: "TOL", logo: "/logos/tolima.png", name: "Tolima", color: "#C8102E", ink: "#FFE9A8" },
+];
+
+// ---- Ajustes feitos na área admin (nome e logo), salvos neste navegador ----
+const TEAMS_KEY = "franca-teams-v1";
+type TeamOverride = { name?: string; logo?: string };
+
+function loadOverrides(): TeamOverride[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(TEAMS_KEY) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Times em uso (padrão + ajustes do admin). Alterado no lugar por updateTeam. */
+export const TEAMS: Team[] = DEFAULT_TEAMS.map((t, i) => ({ ...t, ...loadOverrides()[i] }));
+
+export function updateTeam(index: number, patch: TeamOverride) {
+  const overrides = loadOverrides();
+  overrides[index] = { ...overrides[index], ...patch };
+  localStorage.setItem(TEAMS_KEY, JSON.stringify(overrides));
+  Object.assign(TEAMS[index], patch);
+}
+
+export function resetTeam(index: number) {
+  const overrides = loadOverrides();
+  overrides[index] = {};
+  localStorage.setItem(TEAMS_KEY, JSON.stringify(overrides));
+  TEAMS[index] = { ...DEFAULT_TEAMS[index] };
+}
+
+/**
+ * Patrocinador exibido na tela inicial. Coloque o arquivo oficial da logo em
+ * public/brand/patrocinador.png (PNG com fundo transparente ou SVG; ajuste o caminho se mudar).
+ * Enquanto o arquivo não existir, aparece o nome em texto.
+ */
+export const SPONSOR = {
+  name: "Betano",
+  logo: "/brand/patrocinador.png",
+  /** Aviso obrigatório em divulgação de apostas. */
+  notice: "18+ · Jogue com responsabilidade",
+};
+
+/** Músicas do sorteio (arquivos no S3 do torneio). */
+export const MUSIC = {
+  /** Tela de abertura, em loop (a do site antigo, "Champions League"). */
+  opening: "https://torneio-dos-francas.s3.us-east-1.amazonaws.com/assets/apresentcao.c6bdc05c.mp3",
+  /** Fundo, em loop, enquanto o som estiver ligado. */
+  background: "https://torneio-dos-francas.s3.us-east-1.amazonaws.com/assets/durante.cbd1b061.mp3",
+  /** Roleta: toca nos últimos 5 s antes da parada. */
+  roulette: "https://torneio-dos-francas.s3.us-east-1.amazonaws.com/assets/5segundos.ad5cb2b5.mp3",
+  /** Revelação do jogador sorteado. */
+  reveal: "https://torneio-dos-francas.s3.us-east-1.amazonaws.com/assets/musica-impactante-para-formaturas-apresentacoes-espetaculos-4-jv808tp-you_JyEwruoI.7d46c82c.mp3",
+};
+
+/**
+ * Momento (em segundos) do golpe final dentro da música da roleta ("5segundos.mp3").
+ * A faixa é tocada de forma que esse golpe caia exatamente quando a roleta para.
+ * Batidas da contagem: 0,69 · 1,78 · 2,85 · 3,92 · 4,99 · 6,05 s.
+ */
+export const ROULETTE_HIT_AT = 6.05;

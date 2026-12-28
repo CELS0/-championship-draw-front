@@ -1,0 +1,109 @@
+// Apresentações em loop (telão/TV): jogadores antes do torneio, times depois do sorteio.
+.show {
+  position: relative; height: 100vh; min-height: 680px; overflow: hidden; display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at 70% 40%, #1b2366 0%, #0b0f26 55%, #05060f 100%);
+  color: #fff;
+
+  &.is-idle { cursor: none; .show-controls { opacity: 0; pointer-events: none; } }
+
+  .show-beam { position: absolute; top: -20%; width: 34vw; height: 140%; filter: blur(40px); opacity: 0.35; pointer-events: none;
+    background: linear-gradient(180deg, rgba(120, 150, 255, 0.35), transparent 70%); animation: show-beam 9s ease-in-out infinite alternate; }
+  .b1 { left: 52%; transform: rotate(14deg); }
+  .b2 { left: 72%; transform: rotate(-10deg); animation-delay: -4s; }
+
+  .show-top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 22px 46px 0; }
+  .show-top-right { display: flex; align-items: center; gap: 14px; }
+  .show-sponsor-mini { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px;
+    background: rgba(255, 60, 0, 0.12); border: 1px solid rgba(255, 60, 0, 0.45);
+    span { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: #ffd2c2; }
+    img { height: 34px; border-radius: 8px; display: block; } }
+
+  .show-slide { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px 46px; animation: show-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  .show-mascot-corner { position: absolute; z-index: 2; right: 30px; bottom: 54px; height: min(230px, 26vh); filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.5)); animation: show-bob 3.2s ease-in-out infinite; pointer-events: none; }
+
+  .show-bottom { position: relative; z-index: 3; padding: 0 46px 18px; }
+  .show-progress { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden;
+    span { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, var(--gold, #ffcd1e), #ff3c00); animation: show-progress linear both; } }
+  .show-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; transition: opacity 0.4s;
+    .pill-btn { padding: 6px 14px; font-size: 13px; }
+    .show-count { margin-right: auto; font-size: 12px; color: var(--muted); letter-spacing: 0.12em; } }
+}
+
+// ---- Peças dos slides
+.show {
+  .sl-eyebrow { font-size: 14px; font-weight: 700; letter-spacing: 0.28em; color: var(--lime, #b0fc0b); margin-bottom: 10px; &.orange { color: #ff8a5c; } }
+  .sl-title { font-size: clamp(54px, 7.4vh, 96px); line-height: 0.95; margin: 0 0 26px; span { display: block; color: var(--gold, #ffcd1e); } }
+  .sl-mascot { height: min(560px, 62vh); width: auto; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55)); animation: show-bob 3.2s ease-in-out infinite, show-pop 0.9s 0.2s both; }
+
+  .sl-intro { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 30px;
+    .sl-logo { width: min(440px, 50vh); animation: show-pop 1s both; filter: drop-shadow(0 20px 50px rgba(255, 205, 30, 0.25)); }
+    .sl-info { color: var(--muted); font-size: 18px; margin: 16px 0 0; } }
+
+  .sl-count { display: flex; gap: 14px;
+    .glass { width: 118px; padding: 16px 0 12px; border-radius: 18px; text-align: center; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); }
+    strong { display: block; font-family: var(--display); font-size: 62px; line-height: 1; }
+    span { font-size: 12px; letter-spacing: 0.2em; color: var(--muted); } }
+  .sl-live { display: inline-flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 48px; color: var(--lime, #b0fc0b);
+    span { width: 16px; height: 16px; border-radius: 50%; background: #ff1e1e; animation: show-pulse 1s infinite; } }
+
+  .sl-sponsor { width: 100%; display: flex; align-items: center; justify-content: center; gap: 70px;
+    .sl-sponsor-copy { display: flex; flex-direction: column; align-items: flex-start; }
+    .sl-sponsor-tile { position: relative; overflow: hidden; line-height: 0; border-radius: 28px; animation: show-pop 0.9s both, show-glow 3.4s ease-in-out infinite;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 24px 70px rgba(255, 60, 0, 0.5), 0 0 120px rgba(255, 60, 0, 0.3);
+      img { height: min(380px, 42vh); display: block; }
+      &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 45%, transparent 60%); transform: translateX(-120%); animation: show-shine 3.6s 0.8s ease-in-out infinite; } }
+    .sl-sponsor-thanks { font-size: 22px; margin: 26px 0 8px; color: #fff; }
+    .sl-notice { font-size: 14px; color: var(--muted); } }
+
+  .sl-pot { text-align: center;
+    .sl-pot-title { font-size: clamp(60px, 9vh, 110px); margin: 0 0 30px; line-height: 1; span { color: var(--gold, #ffcd1e); } }
+    .sl-pot-cards { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; } }
+  .sl-pop { animation: show-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+
+  .sl-player { display: flex; align-items: center; gap: 70px; padding-right: 220px;
+    .sl-card-in { animation: show-card 1s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+    .sl-player-copy { min-width: 440px; animation: show-in 0.8s 0.25s both; }
+    .sl-player-name { font-size: clamp(56px, 9vh, 112px); line-height: 0.95; margin: 0 0 18px; }
+    .sl-player-meta { display: flex; gap: 12px; align-items: center; margin-bottom: 26px; flex-wrap: wrap;
+      span { padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); font-size: 15px; }
+      .sl-ovr { background: var(--gold, #ffcd1e); color: #1a1200; font-weight: 700; strong { font-family: var(--display); font-size: 22px; margin-right: 4px; } } } }
+
+  .sl-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 36px; width: min(680px, 46vw); }
+  .sl-stat { display: grid; grid-template-columns: 128px minmax(60px, 1fr) 34px; align-items: center; gap: 12px; font-size: 15px;
+    .sl-stat-label { color: var(--muted); b { color: #fff; margin-right: 4px; } }
+    .sl-stat-bar { height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); overflow: hidden;
+      i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--lime, #b0fc0b), var(--gold, #ffcd1e)); transform-origin: left; animation: show-bar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; } }
+    strong { font-family: var(--display); font-size: 22px; text-align: right; } }
+
+  .sl-badges { display: flex; gap: 26px; flex-wrap: wrap;
+    > div { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: show-pop 0.7s both; font-family: var(--display); font-size: 18px; }
+    > div:nth-child(2) { animation-delay: 0.12s; } > div:nth-child(3) { animation-delay: 0.24s; } > div:nth-child(4) { animation-delay: 0.36s; } }
+
+  .sl-team { width: 100%; max-width: 1400px;
+    .sl-team-head { display: flex; align-items: center; gap: 26px; margin-bottom: 30px; padding-bottom: 22px; border-bottom: 2px solid var(--team);
+      > :first-child { animation: show-pop 0.8s both; filter: drop-shadow(0 0 30px var(--team)); } }
+    .sl-team-name { font-size: clamp(54px, 8vh, 100px); line-height: 1; margin: 0; }
+    .sl-team-avg { margin-left: auto; text-align: right; strong { display: block; font-family: var(--display); font-size: 72px; line-height: 1; color: var(--gold, #ffcd1e); } span { font-size: 12px; letter-spacing: 0.2em; color: var(--muted); } }
+    .sl-team-cards { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; } }
+}
+
+@keyframes show-in { from { opacity: 0; transform: translateY(26px); } }
+@keyframes show-pop { from { opacity: 0; transform: scale(0.82); } }
+@keyframes show-card { from { opacity: 0; transform: perspective(900px) rotateY(-70deg) scale(0.85); } }
+@keyframes show-bar { from { transform: scaleX(0); } }
+@keyframes show-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes show-bob { 50% { transform: translateY(-12px) rotate(-1.5deg); } }
+@keyframes show-beam { to { opacity: 0.15; transform: translateX(-6vw) rotate(4deg); } }
+@keyframes show-pulse { 50% { opacity: 0.3; } }
+@keyframes show-glow { 50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.26), 0 26px 80px rgba(255, 60, 0, 0.65), 0 0 150px rgba(255, 60, 0, 0.4); } }
+@keyframes show-shine { 0%, 50% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .show *, .show *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .show .show-progress span { animation-duration: inherit !important; }
+}
+
+// Mesma correção da roleta: o drop-shadow da carta + animação de escala deixa "fantasmas" no Chrome.
+.show .sl-pot-cards .pcard,
+.show .sl-team-cards .pcard { filter: none; }

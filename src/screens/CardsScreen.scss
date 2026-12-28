@@ -1,0 +1,43 @@
+.cards {
+  background: radial-gradient(80% 60% at 80% 0%, #1c2350 0%, #0b0f26 55%, #070a18 100%);
+
+  .cd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .cd-title { font-size: 52px; margin-top: 6px; }
+  .cd-legend { display: flex; gap: 10px; }
+  .cd-legend-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+    strong { display: block; font-size: 13px; color: #fff; }
+    span { display: block; font-size: 12px; color: var(--muted); }
+  }
+  .cd-legend-card { width: 26px; height: 34px; clip-path: var(--card); }
+
+  .cd-body { display: flex; gap: 28px; align-items: flex-start; }
+  .cd-grid { flex: 1; display: grid; gap: 10px; min-width: 0; }
+  .cd-col { display: flex; flex-direction: column; gap: 10px; }
+  .cd-col-label { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--muted); margin-top: 2px; }
+
+  .cd-mini {
+    border: 0; padding: 0; background: none; display: block; width: 100%;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    &:hover { transform: translateY(-4px) scale(1.04); }
+    &.is-on { filter: drop-shadow(0 0 3px var(--lime)) drop-shadow(0 0 10px rgba(176, 252, 11, 0.7)); }
+  }
+
+  .cd-detail { position: sticky; top: 28px; width: 380px; flex-shrink: 0; border-radius: 28px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .cd-flip { animation: cd-flip 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+  .cd-facts {
+    width: 100%; display: flex; flex-direction: column; gap: 10px;
+    div { display: flex; justify-content: space-between; font-size: 15px; }
+    dt { color: var(--muted); }
+    dd { color: #fff; font-weight: 700; }
+  }
+  .cd-note { font-size: 13px; color: var(--muted); text-align: center; }
+}
+
+@keyframes cd-flip { from { transform: perspective(900px) rotateY(-90deg) scale(0.8); opacity: 0.2; } to { transform: none; opacity: 1; } }
+
+.cd-legend-note {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+  strong { font-family: var(--display); font-size: 22px; font-weight: 800; color: #fff; }
+  span { color: var(--muted); font-size: 13px; }
+}

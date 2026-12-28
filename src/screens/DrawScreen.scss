@@ -1,0 +1,94 @@
+.draw {
+  height: 100vh;
+  min-height: 860px;
+  background: radial-gradient(90% 70% at 30% 0%, #1c2350 0%, #0b0f26 55%, #070a18 100%);
+
+  .dr-counter {
+    padding: 12px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font-size: 14px; color: #d6d8e6;
+    b { color: #fff; font-variant-numeric: tabular-nums; }
+  }
+
+  .dr-body { flex: 1; display: flex; gap: 28px; min-height: 0; }
+
+  .dr-pot {
+    width: 400px; flex-shrink: 0; display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 28px; overflow-y: auto;
+  }
+  .dr-pot-head { display: flex; align-items: flex-end; justify-content: space-between; }
+  .dr-pot-label { font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: var(--muted); }
+  .dr-pot-number { font-family: var(--display); font-weight: 800; font-size: 96px; line-height: 0.85; color: var(--gold); }
+  .dr-tier { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; }
+
+  .dr-pot-list {
+    list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); min-width: 0; }
+    li.is-done { opacity: 0.45; }
+    li > div:last-child { min-width: 0; }
+    strong { display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  .dr-avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    font-family: var(--display); font-weight: 800; font-size: 17px;
+    img { width: 100%; height: 100%; object-fit: cover; }
+    &.small { width: 30px; height: 30px; font-size: 13px; }
+  }
+
+  .dr-go { margin-top: auto; height: 76px; font-size: 32px; width: 100%; }
+
+  .dr-chips {
+    display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px;
+    button { height: 38px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); color: #d6d8e6; font-weight: 700; font-size: 15px; padding: 0; }
+    button.is-full { background: rgba(176, 252, 11, 0.16); color: var(--lime); }
+    button.is-on { background: var(--gold); border-color: var(--gold); color: #141414; }
+  }
+
+  .dr-teams { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+  .dr-team {
+    display: flex; flex-direction: column; gap: 8px; padding: 16px 14px; border-radius: 24px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); transition: border-color 0.3s, box-shadow 0.3s; min-height: 0; overflow-y: auto;
+  }
+  .dr-team-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; h2 { font-family: var(--display); font-weight: 800; font-size: 21px; line-height: 1; color: #fff; } }
+  .dr-slot {
+    flex-shrink: 0; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 14px; border: 1px dashed transparent;
+    strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    &.is-empty { background: rgba(255, 255, 255, 0.02); border-color: rgba(255, 255, 255, 0.14); color: #8a8eab; font-size: 14px; }
+    &.is-new { animation: dr-drop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+  }
+  .dr-slot-pot { width: 24px; font-size: 12px; font-weight: 700; opacity: 0.85; }
+
+  .dr-overlay {
+    position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+    background: radial-gradient(50% 60% at 50% 45%, rgba(40, 48, 110, 0.9), rgba(4, 6, 16, 0.97));
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    animation: dr-fade 0.3s ease both;
+  }
+  .dr-overlay-glow { position: absolute; width: 560px; height: 560px; border-radius: 50%; animation: dr-glow 1.2s ease-in-out infinite; pointer-events: none; }
+  .dr-overlay-title { position: relative; font-size: 16px; font-weight: 700; letter-spacing: 0.3em; color: var(--muted); &.is-landed { color: var(--gold); } }
+
+  .reel { position: relative; width: 1200px; height: 340px; }
+  .reel-window {
+    position: absolute; inset: 0; overflow: hidden;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  }
+  .reel-strip { position: absolute; top: 36px; left: 0; display: flex; gap: 24px; will-change: transform, filter; backface-visibility: hidden; }
+  // Na roleta, sem sombra por carta: somada ao borrão de movimento, ela gerava pedaços "fantasmas" no giro.
+  .reel-strip .pcard { filter: none; }
+  .reel-frame { position: absolute; left: 493px; top: 26px; width: 214px; height: 288px; border: 3px solid var(--gold); border-radius: 18px; &.is-landed { animation: dr-land 0.9s ease-in-out infinite; } }
+  .reel-arrow { position: absolute; left: 586px; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; }
+  .reel-arrow.top { top: 0; border-top: 20px solid var(--gold); }
+  .reel-arrow.bottom { bottom: 0; border-bottom: 20px solid var(--gold); }
+
+  .dr-reveal { position: relative; display: flex; align-items: center; gap: 56px; }
+  .dr-flip { animation: dr-flip 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+  .dr-dest { display: flex; flex-direction: column; gap: 14px; max-width: 460px; animation: dr-drop 0.5s 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+  .dr-dest-team { display: flex; align-items: center; gap: 18px; .display { font-size: 64px; } }
+  .dr-confirm { margin-top: 12px; align-self: flex-start; height: 60px; padding: 0 34px; border: 0; border-radius: 18px; background: #fff; color: #0b0f26; font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: 0.08em; }
+}
+
+@keyframes dr-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dr-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes dr-land { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 205, 30, 0); } 50% { box-shadow: 0 0 60px 10px rgba(255, 205, 30, 0.75); } }
+@keyframes dr-flip { from { transform: perspective(900px) rotateY(-100deg) scale(0.7); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes dr-drop { from { transform: translateY(-14px) scale(1.06); opacity: 0; } to { transform: none; opacity: 1; } }

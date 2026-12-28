@@ -1,0 +1,5 @@
+Logos da marca do torneio
+
+- logo.png / logo.webp / logo-fade.webp / icon.png: logo do torneio (gerada a partir da captura na raiz do projeto).
+- patrocinador.png: imagem do patrocinador (images.png da raiz, inteira, ampliada 2x).
+- mascote.png / mascote.webp: mascote (Tigrinho.webp da raiz, ampliado 2x, fundo transparente).

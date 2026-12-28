@@ -10,17 +10,29 @@ function uuidv4(tamanho: number = 20): string {
 
 
 
+/** Atributos da carta (1–99). No goleiro as siglas mudam (ver lib/attributes.ts). */
+export type Stats = { rit: number; fin: number; pas: number; con: number; def: number; fis: number };
+
 export type IPlay = {
   id: string;
   name: string;
   photo: string;
   bowl: number;
   is_active: boolean | null;
+  /** GOL, FIX, ALA ou PIV. Vazio = ALA. */
+  position?: string;
+  /** Vazio = atributos provisórios gerados pelo pote. */
+  stats?: Stats;
+  /** Geral manual. Vazio = calculado pelos atributos. */
+  overall?: number;
+  /** Design da carta (lib/designs.ts). Vazio = um design diferente por jogador. */
+  design?: string;
 };
 
 let db: IPlay[] = [];
 
-const initPlayers = () => {
+// Elenco original (usado quando o admin ainda não salvou nenhuma alteração).
+const defaultPlayers = (): IPlay[] => {
   const dbtes = [
     // POTE 1
 
@@ -362,7 +374,25 @@ const initPlayers = () => {
     },
   ];
 
-  db = dbtes;
+  return dbtes;
+};
+
+const ROSTER_KEY = "franca-roster-v1";
+
+const loadSavedRoster = (): IPlay[] | null => {
+  try {
+    const raw = localStorage.getItem(ROSTER_KEY);
+    if (!raw) return null;
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.map((p: IPlay) => ({ ...p, is_active: true })) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Carrega o elenco salvo pelo admin (localStorage) ou o elenco original. */
+const initPlayers = () => {
+  db = loadSavedRoster() ?? defaultPlayers();
 };
 
 let bowl: number = 1;
@@ -493,6 +523,24 @@ const updadePlayer = (
   localStorage.setItem("players", JSON.stringify(db));
 };
 
+/**
+ * Marca como sorteado o jogador em que a roleta parou (ele precisa estar ativo no pote atual,
+ * definido por getBowls). Usado no lugar de luckGetPlay() quando o resultado vem da roleta.
+ */
+const takePlayer = (id: string): IPlay | undefined => {
+  const player = db.find((p) => p.id === id && p.bowl === bowl && p.is_active === true);
+  if (player) player.is_active = false;
+  return player;
+};
+
+/** Marca como já sorteados (ao restaurar um sorteio salvo). */
+const markDrawn = (ids: string[]) => {
+  const set = new Set(ids);
+  db.forEach((p) => {
+    if (set.has(p.id)) p.is_active = false;
+  });
+};
+
 const resetPlayers = () => {
   db.forEach((player) => {
     player.is_active = true;
@@ -500,10 +548,67 @@ const resetPlayers = () => {
   localStorage.setItem("players", JSON.stringify(db));
 };
 
+const getPlayers = (): IPlay[] => db;
+
+// ---- Admin: alterações ficam salvas neste navegador ----
+const saveRoster = () => {
+  localStorage.setItem(ROSTER_KEY, JSON.stringify(db.map((p) => ({ ...p, is_active: true }))));
+};
+
+const addPlayer = (name: string, photo: string, bowlNumber: number): IPlay => {
+  const player: IPlay = {
+    id: uuidv4(),
+    name,
+    photo: photo || "https://torneifranca.s3.amazonaws.com/perfil.jpg",
+    bowl: bowlNumber,
+    is_active: true,
+  };
+  db.push(player);
+  saveRoster();
+  return player;
+};
+
+const editPlayer = (id: string, changes: Partial<Pick<IPlay, "name" | "photo" | "bowl" | "position" | "stats" | "overall" | "design">>) => {
+  db.forEach((player) => {
+    if (player.id === id) Object.assign(player, changes);
+  });
+  saveRoster();
+};
+
+/** Troca dois jogadores de pote, e cada um fica na posição do outro. */
+const swapPlayers = (idA: string, idB: string) => {
+  const a = db.findIndex((p) => p.id === idA);
+  const b = db.findIndex((p) => p.id === idB);
+  if (a < 0 || b < 0) return;
+  const bowlA = db[a].bowl;
+  db[a].bowl = db[b].bowl;
+  db[b].bowl = bowlA;
+  [db[a], db[b]] = [db[b], db[a]];
+  saveRoster();
+};
+
+const removePlayer = (id: string) => {
+  db = db.filter((player) => player.id !== id);
+  saveRoster();
+};
+
+const restoreDefaultRoster = () => {
+  localStorage.removeItem(ROSTER_KEY);
+  db = defaultPlayers();
+};
+
 const api = "";
 
 export {
   getBowls,
+  takePlayer,
+  markDrawn,
+  getPlayers,
+  addPlayer,
+  editPlayer,
+  swapPlayers,
+  removePlayer,
+  restoreDefaultRoster,
   api,
   luckGetPlay,
   createPlayers,
