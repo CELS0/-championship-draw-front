@@ -1,15 +1,10 @@
 // Função da Vercel: recebe a foto do jogador e grava no S3 do torneio.
 // Variáveis na Vercel: S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY e UPLOAD_PASSWORD.
 // A senha é própria do envio: a do admin fica no código do site e qualquer um consegue ler.
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { authorize, HOST, presign, REGION, reply } from "./_s3.mjs";
 
-const HOST = "torneifranca.s3.us-east-1.amazonaws.com";
-const REGION = "us-east-1";
 const MAX_BYTES = 2 * 1024 * 1024;
-
-const sha = (v) => createHash("sha256").update(v).digest();
-const hmac = (key, v) => createHmac("sha256", key).update(v).digest();
-const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 /** O tipo vem do conteúdo do arquivo, não do que o navegador declarou. */
 export function sniff(b) {
@@ -21,29 +16,9 @@ export function sniff(b) {
   return null;
 }
 
-/** URL assinada (AWS Signature V4). */
-export function presign({ method, host, path, region, keyId, secret, now = new Date(), expires = 60, headers = {} }) {
-  const stamp = now.toISOString().replace(/[-:]|\.\d{3}/g, "");
-  const scope = `${stamp.slice(0, 8)}/${region}/s3/aws4_request`;
-  const all = Object.entries({ host, ...headers }).sort(([a], [b]) => (a < b ? -1 : 1));
-  const signed = all.map(([k]) => k).join(";");
-  const query = [
-    ["X-Amz-Algorithm", "AWS4-HMAC-SHA256"],
-    ["X-Amz-Credential", `${keyId}/${scope}`],
-    ["X-Amz-Date", stamp],
-    ["X-Amz-Expires", String(expires)],
-    ["X-Amz-SignedHeaders", signed],
-  ].map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
-  const canonical = [method, path, query, ...all.map(([k, v]) => `${k}:${v}`), "", signed, "UNSIGNED-PAYLOAD"].join("\n");
-  const toSign = ["AWS4-HMAC-SHA256", stamp, scope, sha(canonical).toString("hex")].join("\n");
-  const key = [stamp.slice(0, 8), region, "s3", "aws4_request"].reduce(hmac, `AWS4${secret}`);
-  return `https://${host}${path}?${query}&X-Amz-Signature=${hmac(key, toSign).toString("hex")}`;
-}
-
 export async function POST(request) {
-  const { S3_ACCESS_KEY_ID: keyId, S3_SECRET_ACCESS_KEY: secret, UPLOAD_PASSWORD: password } = process.env;
-  if (!keyId || !secret || !password) return reply(503, { error: "O envio de fotos ainda não foi configurado na Vercel." });
-  if (!timingSafeEqual(sha(request.headers.get("x-upload-password") ?? ""), sha(encodeURIComponent(password)))) return reply(401, { error: "Senha de envio incorreta." });
+  const { error, keyId, secret } = authorize(request);
+  if (error) return error;
 
   if (Number(request.headers.get("content-length")) > MAX_BYTES) return reply(413, { error: "Imagem muito grande." });
   const body = Buffer.from(await request.arrayBuffer());

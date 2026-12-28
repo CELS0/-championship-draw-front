@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TEAMS } from "../config/tournament";
+import { touch } from "./changes";
+import { DRAW_KEY } from "./cloud";
 import { getBowls, getPlayers, IPlay, luckGetPlay, markDrawn, resetPlayers, takePlayer } from "../services/api";
 
-/** O resultado do sorteio fica salvo neste navegador (sobrevive a recarregar a página). */
-const DRAW_KEY = "franca-draw-v1";
-
+/** O sorteio fica salvo neste navegador (sobrevive a recarregar a página) e, com a senha, online (lib/cloud.ts). */
 function loadSavedDraw(players: IPlay[]): { assigned: Record<string, number>; lastId: string | null } {
   try {
     const saved = JSON.parse(localStorage.getItem(DRAW_KEY) || "null");
@@ -27,8 +27,11 @@ function loadSavedDraw(players: IPlay[]): { assigned: Record<string, number>; la
  * (movimento reduzido), pick() usa o sorteio original: getBowls(pote) + luckGetPlay().
  * Em cada pote, o 1º sorteado vai para TEAMS[0], o 2º para TEAMS[1]…
  */
-export function useDraw(rosterVersion: number) {
-  const players = useMemo(() => [...getPlayers()], [rosterVersion]);
+const potsOf = (players: IPlay[]) => players.map((p) => `${p.id}:${p.bowl}`).sort().join();
+
+/** `epoch` muda quando chega uma versão nova de fora (outro aparelho ou outra aba). */
+export function useDraw(rosterVersion: number, epoch: number) {
+  const players = useMemo(() => [...getPlayers()], [rosterVersion, epoch]);
   const pots = useMemo(
     () => Array.from(new Set(players.map((p) => p.bowl))).filter((n) => n > 0).sort((a, b) => a - b),
     [players]
@@ -53,22 +56,41 @@ export function useDraw(rosterVersion: number) {
   const doneCount = Object.keys(assigned).length;
 
   function reset() {
+    touch();
     resetPlayers();
     setAssigned({});
     setPot(pots[0] ?? 1);
     setLastId(null);
   }
 
-  // Elenco mudou no admin: recomeça o sorteio (na primeira montagem, mantém o sorteio salvo).
+  // Elenco mudou no admin: recomeça o sorteio se alguém entrou, saiu ou trocou de pote. Nome, foto e
+  // carta não mexem no sorteio em andamento. (Na primeira montagem, mantém o sorteio salvo.)
+  const roster = useRef(potsOf(players));
   const firstRun = useRef(true);
   useEffect(() => {
     if (firstRun.current) {
       firstRun.current = false;
       return;
     }
+    const now = potsOf(players);
+    if (now === roster.current) { markDrawn(Object.keys(assigned)); return; }
+    roster.current = now;
     reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rosterVersion]);
+
+  // Chegou uma versão de fora: mostra o sorteio dela, no pote do último sorteado.
+  const seenEpoch = useRef(epoch);
+  useEffect(() => {
+    if (seenEpoch.current === epoch) return;
+    seenEpoch.current = epoch;
+    roster.current = potsOf(players);
+    const next = loadSavedDraw(players);
+    setAssigned(next.assigned);
+    setLastId(next.lastId);
+    setPot((n) => players.find((p) => p.id === next.lastId)?.bowl ?? (pots.includes(n) && Object.keys(next.assigned).length ? n : pots[0] ?? 1));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [epoch]);
 
   return {
     players,
@@ -105,6 +127,7 @@ export function useDraw(rosterVersion: number) {
       return { player: taken, team: assignedInPot(pot) };
     },
     confirm(player: IPlay, team: number) {
+      touch();
       setAssigned((a) => ({ ...a, [player.id]: team }));
       setLastId(player.id);
     },

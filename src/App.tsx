@@ -8,9 +8,12 @@ import { TeamsScreen } from "./screens/TeamsScreen";
 import { AdminScreen } from "./screens/AdminScreen";
 import { PlayersShow, TeamsShow } from "./screens/Presentation";
 import { MobileApp } from "./mobile/MobileApp";
+import { startCloud, useCloud } from "./lib/cloud";
 import { useIsMobile } from "./lib/useIsMobile";
+import { CloudNotice } from "./ui/CloudPanel";
 
 initPlayers();
+startCloud();
 
 function useHashRoute() {
   const read = () => window.location.hash.replace(/^#\/?/, "");
@@ -29,7 +32,7 @@ function useHashRoute() {
 export function App() {
   const route = useHashRoute();
   const [rosterVersion, setRosterVersion] = useState(0);
-  const draw = useDraw(rosterVersion);
+  const draw = useDraw(rosterVersion, useCloud().epoch);
   const mobile = useIsMobile();
 
   if (mobile) {
@@ -60,5 +63,5 @@ export function App() {
       screen = <Opening />;
   }
 
-  return <main key={route}>{screen}</main>;
+  return <><main key={route}>{screen}</main>{route !== "admin" && <CloudNotice />}</>;
 }

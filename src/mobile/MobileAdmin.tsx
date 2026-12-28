@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useCloud } from "../lib/cloud";
+import { CloudPanel, cloudStatus } from "../ui/CloudPanel";
 import { TEAMS } from "../config/tournament";
 import { addPlayer, editPlayer, getPlayers, IPlay, removePlayer, restoreDefaultRoster, Stats, swapPlayers } from "../services/api";
 import { clampStat, computeOverall, defaultStats, isGoalkeeper, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
@@ -39,6 +41,10 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
   const [editing, setEditing] = useState<IPlay | "new" | null>(null);
   const [confirmRestore, setConfirmRestore] = useState(false);
   const [toast, setToast] = useState("");
+  const cloud = useCloud();
+  const status = cloudStatus(cloud);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  useEffect(() => setPlayers([...getPlayers()]), [cloud.epoch]);
 
   const newPot = (pots[pots.length - 1] ?? 0) + 1;
   const list = players.filter((p) => p.bowl === pot);
@@ -75,7 +81,10 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
             <h1 className="m-title tiny">{TABS.find((t) => t.key === tab)?.label.toUpperCase()}</h1>
           </div>
         </div>
-        <button className="m-pill" onClick={onLogout}>Sair</button>
+        <div className="m-header-left">
+          <button className={`m-pill small m-cloud-pill tone-${status.tone}`} onClick={() => setCloudOpen(true)}><i aria-hidden="true" />{status.label}</button>
+          <button className="m-pill small" onClick={onLogout}>Sair</button>
+        </div>
       </header>
 
       <div className="m-admin-tabs" role="tablist" aria-label="Seções do admin">
@@ -131,9 +140,19 @@ function Admin({ onRosterChange, onLogout }: { onRosterChange: () => void; onLog
         </>
       )}
 
-      {tab === "teams" && <div className="m-admin-panel"><TeamsSettings single onChange={(m) => { setToast(m); window.setTimeout(() => setToast(""), 2500); }} /></div>}
+      {tab === "teams" && <div className="m-admin-panel"><TeamsSettings key={cloud.epoch} single onChange={(m) => { setToast(m); window.setTimeout(() => setToast(""), 2500); }} /></div>}
       {tab === "audio" && <div className="m-admin-panel"><AudioSettings /></div>}
       {tab === "cast" && <div className="m-admin-panel"><BroadcastSettings /><p className="m-note">O espaço do narrador aparece na tela do sorteio do computador.</p></div>}
+
+      {cloudOpen && (
+        <div className="m-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setCloudOpen(false)}>
+          <div className="m-sheet" role="dialog" aria-modal="true" aria-label="Salvamento online">
+            <div className="m-sheet-grip" aria-hidden="true" />
+            <CloudPanel />
+            <button className="m-ghost" onClick={() => setCloudOpen(false)}>Fechar</button>
+          </div>
+        </div>
+      )}
 
       {moving && (
         <div className="m-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && setMoving(null)}>

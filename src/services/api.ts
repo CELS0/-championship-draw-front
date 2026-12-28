@@ -1,3 +1,5 @@
+import { touch } from "../lib/changes";
+
 function uuidv4(tamanho: number = 20): string {
   const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   let resultado = '';
@@ -374,10 +376,11 @@ const defaultPlayers = (): IPlay[] => {
     },
   ];
 
-  return dbtes;
+  // Ids fixos: todo aparelho (e todo recarregamento) reconhece os mesmos jogadores.
+  return dbtes.map((p, i) => ({ ...p, id: `original-${i + 1}` }));
 };
 
-const ROSTER_KEY = "franca-roster-v1";
+export const ROSTER_KEY = "franca-roster-v1";
 
 const loadSavedRoster = (): IPlay[] | null => {
   try {
@@ -553,6 +556,7 @@ const getPlayers = (): IPlay[] => db;
 // ---- Admin: alterações ficam salvas neste navegador ----
 const saveRoster = () => {
   localStorage.setItem(ROSTER_KEY, JSON.stringify(db.map((p) => ({ ...p, is_active: true }))));
+  touch();
 };
 
 const addPlayer = (name: string, photo: string, bowlNumber: number): IPlay => {
@@ -595,6 +599,7 @@ const removePlayer = (id: string) => {
 const restoreDefaultRoster = () => {
   localStorage.removeItem(ROSTER_KEY);
   db = defaultPlayers();
+  touch();
 };
 
 const api = "";

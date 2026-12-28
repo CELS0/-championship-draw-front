@@ -8,6 +8,7 @@ import { overallOf } from "../lib/attributes";
 import { IPlay } from "../services/api";
 import { sound } from "../audio/sound";
 import { useSound } from "../audio/useSound";
+import { CloudNotice } from "../ui/CloudPanel";
 import { DownloadCard } from "../ui/DownloadCard";
 import { PlayerCard } from "../ui/PlayerCard";
 import { TeamBadge } from "../ui/TeamBadge";
@@ -44,6 +45,7 @@ export function MobileApp({ route, draw, onRosterChange }: { route: string; draw
   }
   return (
     <div className="m-app">
+      <CloudNotice />
       <main className="m-main">{screen}</main>
       <MNav active={tab} />
     </div>
