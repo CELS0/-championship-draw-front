@@ -31,6 +31,7 @@ Live draw screen for the "Torneio dos Franças": players are drawn pot by pot in
 
 ## Gotchas
 
+- **Never name classes or ids `ad-*`** (or `ads`, `banner`, `sponsor-ad`…): ad blockers hide them. `.ad-col` and `.ad-head` made the players vanish from the admin in the user's Chrome while a clean browser looked fine. Admin classes use the `gst-` prefix.
 - **The roulette (`screens/Reel.tsx`) decides the result.** It stops at a uniformly random position over one full cycle of the remaining players (crypto RNG, shuffled order, random timing, sometimes overshoots and rolls back), measures which card has the most area inside the frame, and `useDraw.take()` → `takePlayer(id)` in `api.ts` marks that player drawn. Only the reduced-motion path still uses the original `getBowls(pot)` + `luckGetPlay()` via `useDraw.pick()`. Keep the stop uniform so every player has the same chance.
 - **Each pot needs exactly `TEAMS.length` (4) players.** The admin screen warns when a pot doesn't have that many.
 - The admin password (`AdminScreen.tsx`) is checked client-side only. It hides the screen from the audience; it is not real security.

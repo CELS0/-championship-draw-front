@@ -14,22 +14,22 @@ export function AudioSettings() {
   const sound = useSound();
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   return (
-    <section className="ad-audio">
-      <div className="ad-section-head">
+    <section className="gst-audio">
+      <div className="gst-section-head">
         <h2 className="display">ÁUDIO</h2>
         <p>Ajuste o volume de cada parte. As mudanças valem na hora e ficam salvas neste navegador.</p>
       </div>
-      <div className="ad-audio-grid glass">
-        <div className="ad-audio-row ad-audio-master">
+      <div className="gst-audio-grid glass">
+        <div className="gst-audio-row gst-audio-master">
           <div>
             <strong>Som</strong>
             <span>{sound.enabled ? "Ligado" : "Desligado"}. O navegador só toca áudio depois de um clique.</span>
           </div>
-          <button className={`pill-btn ${sound.enabled ? "ad-save" : ""}`} onClick={() => sound.setEnabled(!sound.enabled)} aria-pressed={sound.enabled}>
+          <button className={`pill-btn ${sound.enabled ? "gst-save" : ""}`} onClick={() => sound.setEnabled(!sound.enabled)} aria-pressed={sound.enabled}>
             {sound.enabled ? "Desligar som" : "Ligar som"}
           </button>
         </div>
-        <div className="ad-audio-row">
+        <div className="gst-audio-row">
           <label htmlFor="vol-master">
             <strong>Volume geral</strong>
             <span>Mesmo controle do topo da tela do sorteio.</span>
@@ -39,7 +39,7 @@ export function AudioSettings() {
           <span />
         </div>
         {ROWS.map((r) => (
-          <div key={r.key} className="ad-audio-row">
+          <div key={r.key} className="gst-audio-row">
             <label htmlFor={`vol-${r.key}`}>
               <strong>{r.label}</strong>
               <span>{r.hint}</span>

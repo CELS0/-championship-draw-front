@@ -168,7 +168,7 @@
 }
 
 // ---- Admin
-.m-app .admin-login { min-height: 100%; padding: 20px; flex: 1; .ad-login { width: 100%; max-width: 400px; padding: 24px; } }
+.m-app .admin-login { min-height: 100%; padding: 20px; flex: 1; .gst-login { width: 100%; max-width: 400px; padding: 24px; } }
 .m-admin {
   background: none;
   .m-admin-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex-shrink: 0;
@@ -192,20 +192,20 @@
 
   // Seções reaproveitadas do admin do computador, compactadas para o celular
   .m-admin-panel { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
-    .ad-section-head { h2 { font-size: 24px; } p { font-size: 12px; } }
-    .ad-audio-grid { padding: 2px 12px; }
-    .ad-audio-row { grid-template-columns: minmax(0, 1fr) 44px; gap: 4px 10px; padding: 8px 0;
+    .gst-section-head { h2 { font-size: 24px; } p { font-size: 12px; } }
+    .gst-audio-grid { padding: 2px 12px; }
+    .gst-audio-row { grid-template-columns: minmax(0, 1fr) 44px; gap: 4px 10px; padding: 8px 0;
       > :first-child { grid-column: 1 / -1; }
       label span, > div span { display: none; }
       strong { font-size: 13px; }
       input[type="range"] { grid-column: 1; }
       .pill-btn { height: 34px; padding: 0 10px; font-size: 12px; } }
-    .ad-audio-master { grid-template-columns: minmax(0, 1fr) auto; > :first-child { grid-column: auto; } }
-    .ad-seg button { height: 32px; padding: 0 12px; font-size: 12px; }
-    .ad-teams-grid { grid-template-columns: 1fr; }
-    .ad-team { padding: 12px; gap: 8px; }
-    .ad-team-preview { display: flex; justify-content: center; }
-    .ad-team-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    .gst-audio-master { grid-template-columns: minmax(0, 1fr) auto; > :first-child { grid-column: auto; } }
+    .gst-seg button { height: 32px; padding: 0 12px; font-size: 12px; }
+    .gst-teams-grid { grid-template-columns: 1fr; }
+    .gst-team { padding: 12px; gap: 8px; }
+    .gst-team-preview { display: flex; justify-content: center; }
+    .gst-team-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
       button { height: 54px; padding: 0 2px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; }
       button span { font-size: 10px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       button.on { border-color: var(--gold); background: rgba(255, 205, 30, 0.12); } }
