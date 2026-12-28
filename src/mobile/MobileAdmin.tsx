@@ -4,6 +4,7 @@ import { addPlayer, editPlayer, getPlayers, IPlay, removePlayer, restoreDefaultR
 import { clampStat, computeOverall, defaultStats, isGoalkeeper, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
 import { DESIGNS, designOf } from "../lib/designs";
 import { displayName, PLACEHOLDER_PHOTO, tierForPot } from "../lib/cards";
+import { PhotoField } from "../ui/PhotoField";
 import { PlayerCard } from "../ui/PlayerCard";
 import { Login, SESSION_KEY } from "../screens/AdminScreen";
 import { AudioSettings } from "../screens/AudioSettings";
@@ -192,6 +193,7 @@ function MobileEdit({ player, pots, defaultPot, onClose, onSave, onRemove }: {
   const base: IPlay = player ?? { id: `novo-${Date.now()}`, name: "", photo: PLACEHOLDER_PHOTO, bowl: defaultPot, is_active: true } as IPlay;
   const [name, setName] = useState(player ? displayName(player.name) : "");
   const [photo, setPhoto] = useState(player && player.photo !== PLACEHOLDER_PHOTO ? player.photo : "");
+  const [sending, setSending] = useState(false);
   const [bowl, setBowl] = useState(base.bowl);
   const [position, setPosition] = useState(positionOf(base));
   const [stats, setStats] = useState<Stats>(statsOf(base));
@@ -216,7 +218,7 @@ function MobileEdit({ player, pots, defaultPot, onClose, onSave, onRemove }: {
         className="m-edit-form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!name.trim()) return;
+          if (!name.trim() || sending) return;
           onSave({ name: name.trim().toUpperCase(), photo: photo.trim() || PLACEHOLDER_PHOTO, bowl, position, stats, overall: manual ? clampStat(ovr) : undefined, design });
         }}
       >
@@ -233,7 +235,7 @@ function MobileEdit({ player, pots, defaultPot, onClose, onSave, onRemove }: {
           <PlayerCard player={preview} size="reel" className="m-edit-card" />
           <div className="m-edit-fields">
             <label>Nome<input value={name} onChange={(e) => setName(e.target.value)} required autoFocus={!player} /></label>
-            <label>Link da foto<input value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://…" type="url" /></label>
+            <PhotoField id="m-photo" label="Foto" value={photo} onChange={setPhoto} onBusy={setSending} />
             <label>Pote
               <select value={bowl} onChange={(e) => { const n = Number(e.target.value); setBowl(n); regen(position, n); }}>
                 {pots.map((n) => <option key={n} value={n}>Pote {n}</option>)}

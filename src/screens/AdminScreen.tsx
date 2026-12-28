@@ -3,6 +3,7 @@ import { FormEvent, useState } from "react";
 import { TEAMS } from "../config/tournament";
 import { addPlayer, editPlayer, getPlayers, IPlay, removePlayer, restoreDefaultRoster, Stats, swapPlayers } from "../services/api";
 import { clampStat, computeOverall, defaultStats, GK_TRAITS, isGoalkeeper, POSITIONS, positionOf, STAT_KEYS, statLabels, statsOf } from "../lib/attributes";
+import { PhotoField } from "../ui/PhotoField";
 import { PlayerCard } from "../ui/PlayerCard";
 import { DESIGNS } from "../lib/designs";
 import { displayName, initials, PLACEHOLDER_PHOTO, tierForPot } from "../lib/cards";
@@ -206,12 +207,13 @@ function AddForm({ pots, onAdd }: { pots: number[]; onAdd: (name: string, photo:
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState("");
   const [pot, setPot] = useState(pots[0] ?? 1);
+  const [sending, setSending] = useState(false);
   return (
     <form
       className="ad-add glass"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!name.trim()) return;
+        if (!name.trim() || sending) return;
         onAdd(name.trim().toUpperCase(), photo.trim(), pot);
         setName("");
         setPhoto("");
@@ -222,8 +224,7 @@ function AddForm({ pots, onAdd }: { pots: number[]; onAdd: (name: string, photo:
         <input id="add-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: JOÃO" required />
       </div>
       <div className="ad-field wide">
-        <label htmlFor="add-photo">Link da foto (opcional)</label>
-        <input id="add-photo" value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://…" type="url" />
+        <PhotoField id="add-photo" label="Foto (opcional)" value={photo} onChange={setPhoto} onBusy={setSending} />
       </div>
       <div className="ad-field">
         <label htmlFor="add-pot">Pote</label>
@@ -231,7 +232,7 @@ function AddForm({ pots, onAdd }: { pots: number[]; onAdd: (name: string, photo:
           {pots.map((n) => <option key={n} value={n}>Pote {n}</option>)}
         </select>
       </div>
-      <button className="cta ad-add-btn" type="submit">ADICIONAR</button>
+      <button className="cta ad-add-btn" type="submit" disabled={sending}>ADICIONAR</button>
     </form>
   );
 }
@@ -244,6 +245,7 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
 }) {
   const [name, setName] = useState(displayName(player.name));
   const [photo, setPhoto] = useState(player.photo === PLACEHOLDER_PHOTO ? "" : player.photo);
+  const [sending, setSending] = useState(false);
   const [bowl, setBowl] = useState(player.bowl);
   const [position, setPosition] = useState(positionOf(player));
   const [stats, setStats] = useState<Stats>(statsOf(player));
@@ -269,7 +271,7 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
     <div className="admin ad-admin-portal"><div className="ad-modal" role="dialog" aria-modal="true" aria-labelledby="ad-edit-title" onKeyDown={(e) => e.key === "Escape" && onClose()} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <form className="ad-dialog ad-dialog-wide glass" onSubmit={(e) => {
         e.preventDefault();
-        if (name.trim()) onSave({ name: name.trim().toUpperCase(), photo: photo.trim() || PLACEHOLDER_PHOTO, bowl, position, stats, overall: manualOvr ? clampStat(ovr) : undefined, design });
+        if (name.trim() && !sending) onSave({ name: name.trim().toUpperCase(), photo: photo.trim() || PLACEHOLDER_PHOTO, bowl, position, stats, overall: manualOvr ? clampStat(ovr) : undefined, design });
       }}>
         <div className="ad-edit-layout">
           <div className="ad-edit-preview">
@@ -283,8 +285,7 @@ function EditDialog({ player, pots, onClose, onSave, onRemove }: {
               <input id="ed-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
             </div>
             <div className="ad-field">
-              <label htmlFor="ed-photo">Link da foto</label>
-              <input id="ed-photo" value={photo} onChange={(e) => setPhoto(e.target.value)} placeholder="https://…" type="url" />
+              <PhotoField id="ed-photo" label="Foto" value={photo} onChange={setPhoto} onBusy={setSending} />
             </div>
             <div className="ad-field">
               <label htmlFor="ed-pot">Pote</label>
